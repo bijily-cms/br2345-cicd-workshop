@@ -1,0 +1,38 @@
+{
+  "name": "platform-advocates-cicd-workshop-deploy",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "test": "CDK_DEFAULT_ACCOUNT=0 CDK_CONTEXT_JSON='{\"dockerTag\": \"test\"}' jest",
+    "test:watch": "jest --watch",
+    "test:ci": "YARN_SILENT=true yarn format:test && YARN_SILENT=true yarn test --coverage",
+    "cdk": "cdk",
+    "format:fix": "prettier --ignore-path ../.gitignore --write .",
+    "format:test": "prettier --ignore-path ../.gitignore --list-different . || (echo 'Problem with code format. Please do yarn format:fix' && exit 1)"
+  },
+  "devDependencies": {
+    "@autoscout24/aws-cdk": "^7.31.1",
+    "@autoscout24/typescript-presets": "^3.4.0",
+    "@types/node": "^22.13.1",
+    "ts-node": "10.9.2",
+    "typescript": "^5.8.2"
+  },
+  "dependencies": {
+    "aws-cdk": "^2.181.1",
+    "aws-cdk-lib": "^2.181.1",
+    "constructs": "^10.4.2"
+  },
+  "jest": {
+    "preset": "@autoscout24/typescript-presets/jest/base",
+    "coverageReporters": [
+      "text",
+      "lcov"
+    ],
+    "coverageDirectory": "coverage",
+    "collectCoverageFrom": [
+      "**/*.ts"
+    ]
+  },
+  "prettier": "@autoscout24/typescript-presets/prettier/prettier.config.js"
+}

@@ -1,0 +1,379 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Service stack generated template does not change unexpectedly 1`] = `
+"Parameters:
+  OpsGenieTopicOpsgenieApiKeyParameterEDB96C1A:
+    Type: 'AWS::SSM::Parameter::Value<String>'
+    Default: opsgenie-api-key
+  BootstrapVersion:
+    Type: 'AWS::SSM::Parameter::Value<String>'
+    Default: /cdk-bootstrap/hnb659fds/version
+    Description: >-
+      Version of the CDK Bootstrap resources in this environment, automatically
+      retrieved from SSM Parameter Store. [cdk:skip]
+Resources:
+  OpsGenieTopicOpsgenieTopic6CA42A69:
+    Type: 'AWS::SNS::Topic'
+    Properties:
+      KmsMasterKeyId:
+        'Fn::Join':
+          - ''
+          - - 'arn:'
+            - Ref: 'AWS::Partition'
+            - ':kms:eu-west-1:347998200077:'
+            - 'Fn::ImportValue': account-cmk-alarming-alias
+      Tags:
+        - Key: owner
+          Value: as24-platform-advocates
+        - Key: product
+          Value: platform-advocates-cicd-workshop
+        - Key: segment
+          Value: as24-platform-engineering
+        - Key: service
+          Value: platform-advocates-cicd-workshop
+        - Key: team
+          Value: as24-platform-advocates
+        - Key: vertical
+          Value: as24
+      TopicName: pad-cicd-workshop-opsgenie
+  OpsGenieTopicOpsgenieTopicPolicyCC468716:
+    Type: 'AWS::SNS::TopicPolicy'
+    Properties:
+      PolicyDocument:
+        Statement:
+          - Action: 'sns:Publish'
+            Effect: Allow
+            Principal:
+              AWS:
+                'Fn::Join':
+                  - ''
+                  - - 'arn:'
+                    - Ref: 'AWS::Partition'
+                    - ':iam::347998200077:root'
+            Resource:
+              Ref: OpsGenieTopicOpsgenieTopic6CA42A69
+            Sid: '0'
+          - Action: 'sns:Publish'
+            Effect: Allow
+            Principal:
+              AWS:
+                'Fn::Join':
+                  - ''
+                  - - 'arn:'
+                    - Ref: 'AWS::Partition'
+                    - ':iam::467015203968:root'
+            Resource:
+              Ref: OpsGenieTopicOpsgenieTopic6CA42A69
+            Sid: '1'
+          - Action: 'sns:Publish'
+            Effect: Allow
+            Principal:
+              Service: cloudwatch.amazonaws.com
+            Resource:
+              Ref: OpsGenieTopicOpsgenieTopic6CA42A69
+            Sid: '2'
+        Version: '2012-10-17'
+      Topics:
+        - Ref: OpsGenieTopicOpsgenieTopic6CA42A69
+  OpsGenieTopicOpsgenieSubscription731C6991:
+    Type: 'AWS::SNS::Subscription'
+    Properties:
+      Endpoint:
+        'Fn::Join':
+          - ''
+          - - 'https://api.opsgenie.com/v1/json/cloudwatch?apiKey='
+            - Ref: OpsGenieTopicOpsgenieApiKeyParameterEDB96C1A
+      Protocol: https
+      TopicArn:
+        Ref: OpsGenieTopicOpsgenieTopic6CA42A69
+  Service:
+    Type: 'Custom::InfinityService'
+    Properties:
+      ServiceToken: 'arn:aws:sns:eu-west-1:467015203968:infinity'
+      ServiceName: pad-cicd-workshop
+      ImageName:
+        'Fn::Join':
+          - ''
+          - - 'Fn::Select':
+                - 4
+                - 'Fn::Split':
+                    - ':'
+                    - 'Fn::ImportValue': >-
+                        pad-cicd-workshop-ecr:ExportsOutputFnGetAttResourceArn7A990366
+            - .dkr.ecr.
+            - 'Fn::Select':
+                - 3
+                - 'Fn::Split':
+                    - ':'
+                    - 'Fn::ImportValue': >-
+                        pad-cicd-workshop-ecr:ExportsOutputFnGetAttResourceArn7A990366
+            - .
+            - Ref: 'AWS::URLSuffix'
+            - /
+            - 'Fn::ImportValue': 'pad-cicd-workshop-ecr:ExportsOutputRefResource1D5D905A'
+            - ':test'
+      MinCapacity: 1
+      ContainerPort: 3000
+      HealthCheckPath: /diagnostics/heartbeat
+      Memory: 256
+      Cpu: 128
+      CpuArchitecture: arm64
+      LoadBalancerExposure: internal
+      LoadBalancerAlgorithmType: round_robin
+      SecurityControls:
+        onlyAllowCloudfrontTraffic: Disabled
+      Configuration: []
+      NotificationArn:
+        Ref: OpsGenieTopicOpsgenieTopic6CA42A69
+      Alarms:
+        - HTTPCode_5XX_Count:
+            Threshold: 10
+            Period: 60
+            EvaluationPeriods: 1
+            AlarmDescriptionSuffix: 'Critical:'
+        - TargetResponseTime:
+            Threshold: 1.5
+            Period: 60
+            EvaluationPeriods: 3
+            AlarmDescriptionSuffix: 'Critical:'
+      Metadata:
+        DatadogDashboardId:
+          Ref: Dashboard
+      Tags:
+        - owner: as24-platform-advocates
+        - product: platform-advocates-cicd-workshop
+        - segment: as24-platform-engineering
+        - service: platform-advocates-cicd-workshop
+        - team: as24-platform-advocates
+        - vertical: as24
+      XraySidecar: Disabled
+    UpdateReplacePolicy: Delete
+    DeletionPolicy: Delete
+  Dashboard:
+    Type: 'Custom::Dashboard'
+    Properties:
+      ServiceToken:
+        'Fn::FindInMap':
+          - DashboardSnsTopicsMapping0CB2C5C0
+          - Ref: 'AWS::Region'
+          - token
+      Title: '[as24-platform-advocates] platform-advocates-cicd-workshop'
+      LayoutType: ordered
+      Widgets:
+        - definition:
+            title: Load balancer
+            type: group
+            layout_type: ordered
+            widgets:
+              - definition:
+                  title: Amount of handled requests in time period
+                  requests:
+                    - q: >-
+                        sum:aws.applicationelb.request_count{kube_deployment:pad-cicd-workshop}.as_count()
+                      aggregator: sum
+                  precision: 0
+                  type: query_value
+              - definition:
+                  title: ALB requests
+                  requests:
+                    - q: >-
+                        sum:aws.applicationelb.request_count{kube_deployment:pad-cicd-workshop}.as_rate()
+                      display_type: line
+                      style:
+                        palette: cool
+                  type: timeseries
+              - definition:
+                  title: ALB response time
+                  requests:
+                    - q: >-
+                        avg:aws.applicationelb.target_response_time.average{kube_deployment:pad-cicd-workshop}
+                      display_type: line
+                    - q: >-
+                        max:aws.applicationelb.target_response_time.p99{kube_deployment:pad-cicd-workshop}
+                      display_type: line
+                    - q: >-
+                        max:aws.applicationelb.target_response_time.maximum{kube_deployment:pad-cicd-workshop}
+                      display_type: line
+                  type: timeseries
+              - definition:
+                  title: ALB 4xx and 5xx
+                  requests:
+                    - q: >-
+                        sum:aws.applicationelb.httpcode_target_4xx{kube_deployment:pad-cicd-workshop}.as_count()
+                      display_type: bars
+                      style:
+                        palette: orange
+                    - q: >-
+                        sum:aws.applicationelb.httpcode_elb_4xx{kube_deployment:pad-cicd-workshop}.as_count()
+                      display_type: bars
+                      style:
+                        palette: orange
+                    - q: >-
+                        sum:aws.applicationelb.httpcode_target_5xx{kube_deployment:pad-cicd-workshop}.as_count()
+                      display_type: bars
+                      style:
+                        palette: warm
+                    - q: >-
+                        sum:aws.applicationelb.httpcode_elb_5xx{kube_deployment:pad-cicd-workshop}.as_count()
+                      display_type: bars
+                      style:
+                        palette: warm
+                  type: timeseries
+        - definition:
+            title: Container metrics
+            type: group
+            layout_type: ordered
+            widgets:
+              - definition:
+                  title: ALB backend containers
+                  requests:
+                    - q: >-
+                        sum:kubernetes.pods.running{kube_deployment:pad-cicd-workshop}
+                        by {pod_phase}
+                      display_type: line
+                      style:
+                        palette: gray
+                    - q: >-
+                        sum:aws.applicationelb.healthy_host_count{kube_deployment:pad-cicd-workshop}
+                        by {hostname}
+                      display_type: bars
+                      style:
+                        palette: gray
+                    - q: >-
+                        sum:aws.applicationelb.un_healthy_host_count{kube_deployment:pad-cicd-workshop}
+                        by {hostname}
+                      display_type: bars
+                      style:
+                        palette: orange
+                  type: timeseries
+              - definition:
+                  title: Network bytes received and sent
+                  requests:
+                    - q: >-
+                        avg:container.net.sent{kube_deployment:pad-cicd-workshop}
+                        by {pod_name}
+                      display_type: area
+                    - q: >-
+                        -avg:container.net.rcvd{kube_deployment:pad-cicd-workshop}
+                        by {pod_name}
+                      display_type: area
+                  type: timeseries
+              - definition:
+                  title: Average and Maximum CPU usage % of reservation
+                  requests:
+                    - q: >-
+                        max:kubernetes.cpu.usage.total{kube_deployment:pad-cicd-workshop}/avg:kubernetes.cpu.requests{kube_deployment:pad-cicd-workshop}/10000000
+                      display_type: line
+                      metadata:
+                        - expression: >-
+                            max:kubernetes.cpu.usage.total{kube_deployment:pad-cicd-workshop}/avg:kubernetes.cpu.requests{kube_deployment:pad-cicd-workshop}/10000000
+                          alias_name: max
+                    - q: >-
+                        avg:kubernetes.cpu.usage.total{kube_deployment:pad-cicd-workshop}/avg:kubernetes.cpu.requests{kube_deployment:pad-cicd-workshop}/10000000
+                      display_type: area
+                      metadata:
+                        - expression: >-
+                            avg:kubernetes.cpu.usage.total{kube_deployment:pad-cicd-workshop}/avg:kubernetes.cpu.requests{kube_deployment:pad-cicd-workshop}/10000000
+                          alias_name: average
+                  type: timeseries
+              - definition:
+                  title: Total CPU throttles
+                  requests:
+                    - q: >-
+                        sum:container.cpu.throttled{kube_deployment:pad-cicd-workshop}
+                        by {pod_name}
+                      display_type: line
+                      style:
+                        palette: warm
+                  type: timeseries
+              - definition:
+                  title: Average and Maximum memory usage % of reservation
+                  requests:
+                    - q: >-
+                        avg:kubernetes.memory.usage_pct{kube_deployment:pad-cicd-workshop}*100,
+                        max:kubernetes.memory.usage_pct{kube_deployment:pad-cicd-workshop}*100
+                      display_type: line
+                  type: timeseries
+              - definition:
+                  title: Memory used by container
+                  requests:
+                    - q: >-
+                        max:kubernetes.memory.usage{kube_deployment:pad-cicd-workshop}
+                        by {pod_name}
+                      display_type: line
+                    - q: >-
+                        max:kubernetes.memory.limits{kube_deployment:pad-cicd-workshop}
+                      display_type: line
+                      style:
+                        palette: warm
+                  type: timeseries
+        - definition:
+            title: Application Metrics
+            type: group
+            layout_type: ordered
+            widgets:
+              - definition:
+                  title: Requests count by route
+                  requests:
+                    - q: >-
+                        sum:pad_cicd_workshop.request.count{type:ok} by
+                        {route}.as_rate()
+                    - q: >-
+                        sum:pad_cicd_workshop.request.count{type:error}
+                        by {route}.as_rate()
+                      style:
+                        palette: warm
+                  type: timeseries
+              - definition:
+                  title: Internal Exception Count
+                  requests:
+                    - q: >-
+                        sum:pad_cicd_workshop.request.exception{type:unhandled-exception}.as_rate()
+                    - q: >-
+                        sum:pad_cicd_workshop.request.exception{type:unhandled-rejection}.as_rate()
+                    - q: >-
+                        sum:pad_cicd_workshop.request.exception{type:bootstrap-exception}.as_rate()
+                  type: timeseries
+    UpdateReplacePolicy: Delete
+    DeletionPolicy: Delete
+Mappings:
+  DashboardSnsTopicsMapping0CB2C5C0:
+    eu-west-1:
+      token: 'arn:aws:sns:eu-west-1:351350304555:datadog-custom-resource'
+    eu-central-1:
+      token: 'arn:aws:sns:eu-central-1:351350304555:datadog-custom-resource'
+    eu-west-3:
+      token: 'arn:aws:sns:eu-west-3:351350304555:datadog-custom-resource'
+Outputs:
+  ServiceURL:
+    Value:
+      'Fn::Join':
+        - ''
+        - - 'https://'
+          - 'Fn::GetAtt':
+              - Service
+              - DNSName
+          - /platform-advocates-cicd-workshop
+  DashboardURL:
+    Value:
+      'Fn::Join':
+        - ''
+        - - 'https://app.datadoghq.eu/dashboard/'
+          - Ref: Dashboard
+Rules:
+  CheckBootstrapVersion:
+    Assertions:
+      - Assert:
+          'Fn::Not':
+            - 'Fn::Contains':
+                - - '1'
+                  - '2'
+                  - '3'
+                  - '4'
+                  - '5'
+                - Ref: BootstrapVersion
+        AssertDescription: >-
+          CDK bootstrap stack version 6 required. Please run 'cdk bootstrap'
+          with a recent version of the CDK CLI.
+"
+`;

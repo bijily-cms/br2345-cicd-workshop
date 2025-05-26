@@ -1,0 +1,8 @@
+{
+  "extends": "@autoscout24/typescript-presets/typescript/node/tsconfig.prod.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "skipLibCheck": true,
+  },
+   "exclude": ["./deploy/*"],
+}

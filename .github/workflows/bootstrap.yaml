@@ -1,0 +1,57 @@
+name: Bootstrap
+
+permissions:
+  id-token: write
+  contents: write
+  pull-requests: write
+
+on:
+  pull_request:
+    paths:
+      - 'deploy/lib/github-action-roles.ts'
+      - 'deploy/bin/index.ts'
+  push:
+    paths:
+      - 'deploy/lib/github-action-roles.ts'
+      - 'deploy/bin/index.ts'
+    branches:
+      - main
+      - master
+
+jobs:
+  Bootstrap:
+    runs-on: as24-base-arm
+    env:
+      VERSION: ${{ github.run_number }}
+      GH_TOKEN: ${{ github.token }} # Required to use gh cli
+      FAST_HTTPAUTH: ${{ secrets.FAST_HTTPAUTH }} # FAST_* required to pull private AS24 packages
+      FAST_TOKEN: ${{ secrets.FAST_TOKEN }}
+      FAST_USER: ${{ secrets.FAST_USER }}
+      FAST_EMAIL: ${{ secrets.FAST_EMAIL }}
+      AWS_ACCOUNT_ID: 347998200077
+      AWS_REGION: eu-west-1
+      SERVICE: pad-cicd-workshop
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Yarn
+        run:  npm -g install yarn
+
+      # This will not work first time, as the role does not exist yet
+      # We need to create the roles manually first by executing the deploy-gh-action-roles.sh script with admin permissions
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+            role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/GithubActionsRole-Deploy-${{ github.event.repository.name }}
+            aws-region: ${{ env.AWS_REGION }}
+
+      - name: Deploy Roles for GitHub Actions
+        run: ./scripts/deploy-gh-action-roles.sh
+
+      - name: Deploy ECR
+        run: ./scripts/deploy-ecr.sh

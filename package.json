@@ -1,0 +1,59 @@
+{
+  "name": "platform-advocates-cicd-workshop",
+  "version": "1.0.0",
+  "description": "template-short-description",
+  "main": "index.js",
+  "repository": "git@github.com:Scout24/platform-advocates-cicd-workshop.git",
+  "author": "as24-platform-advocates <template-email@scout24.com>",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p ./tsconfig.prod.json",
+    "start": "ts-node-dev --inspect=0.0.0.0:9229 src/index.ts | pino-pretty -c -l --messageKey message",
+    "clean": "rm -rf ./dist",
+    "prestart": "yarn clean",
+    "prebuild": "yarn clean",
+    "lint": "eslint --cache --ext=ts --max-warnings 0 .",
+    "lint:fix": "yarn lint --fix",
+    "format:fix": "prettier --write '*/**/*.{js,ts,tsx,json,md,scss,graphql,css}' '*.{js,ts,tsx,json,md,scss,graphql,css}'",
+    "format:test": "prettier --list-different '*/**/*.{js,ts,tsx,json,md,scss,graphql,css}' || (echo \"Problem with code format. Please do yarn run prettier:fix\" && exit 1)",
+    "test": "tsc -p ./tsconfig.prod.json && yarn lint && jest",
+    "test:ci": "yarn run test --ci --coverage --reporters=default --reporters=jest-junit",
+    "test:watch": "jest --watch"
+  },
+  "eslintConfig": {
+    "extends": "./node_modules/@autoscout24/typescript-presets/eslint/base/eslint"
+  },
+  "prettier": "@autoscout24/typescript-presets/prettier/prettier.config.js",
+  "devDependencies": {
+    "@autoscout24/typescript-presets": "^3.4.0",
+    "@types/express": "^5.0.1",
+    "@types/finalhandler": "^1.2.3",
+    "@types/node": "^20.14.10",
+    "@types/pino": "^7.0.5",
+    "@types/pino-pretty": "^5.0.0",
+    "pino-pretty": "^13.0.0",
+    "pino-std-serializers": "^7.0.0",
+    "supertest-fetch": "^1.5.0",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.8.2",
+    "yarn-upgrade-all": "^0.7.5"
+  },
+  "dependencies": {
+    "@autoscout24/culture": "^2.4.1",
+    "@autoscout24/toguru-client": "^4.1.0",
+    "express": "^4.21.2",
+    "finalhandler": "^2.1.0",
+    "hot-shots": "^10.2.1",
+    "node-fetch": "^3.3.2",
+    "pino": "^9.6.0"
+  },
+  "yarn-upgrade-all": {
+    "ignore": [
+      "@autoscout24/typescript-presets",
+      "@autoscout24/culture",
+      "@autoscout24/showcar-react",
+      "@autoscout24/toguru-client"
+    ]
+  }
+}

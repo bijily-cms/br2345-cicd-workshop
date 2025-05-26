@@ -1,0 +1,18 @@
+variables:
+  Service name: pad-cicd-workshop
+  Repository name: platform-advocates-cicd-workshop
+  Service short description: Platform advocates ci/cd workshop
+  Team name: as24-platform-advocates
+  Team slack channel: '#platform-engineering-support'
+  GH Action Custom Runner: as24-docker-arm
+  ECR AWS account id: '347998200077'
+  Usecase: platform-engineering-onboarding
+  Segment: as24-platform-engineering
+  Vertical: as24
+features:
+- infrastructure.cdk:
+    description: Bare AWS CDK deployment template
+- typescript:
+    description: Basic template to kickstart all TypeScript projects
+- typescript.web.express.cdk:
+    description: Node.js Express-based backend with cdk deployment

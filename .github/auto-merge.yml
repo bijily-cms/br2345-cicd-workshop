@@ -1,0 +1,16 @@
+updateBranch: true
+deleteBranchAfterMerge: true
+reportStatus: true
+mergeMethod: squash
+
+minApprovals:
+  COLLABORATOR: 0
+maxRequestedChanges:
+  NONE: 0
+
+blockingLabels:
+  - blocked
+rules:
+  - requiredLabels: [docker, dependencies] # s24-base docker image PRs
+  - requiredLabels: [merge]
+    minApprovals: { NONE: 1 } # PRs with the merge label only need one approval

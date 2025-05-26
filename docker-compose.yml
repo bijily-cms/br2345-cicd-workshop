@@ -1,0 +1,36 @@
+version: '3'
+services:
+  web:
+    build:
+      context: .
+      args:
+        - FAST_HTTPAUTH=${FAST_HTTPAUTH}
+        - FAST_EMAIL=${FAST_EMAIL}
+    ports:
+      - '3000:3000'
+      - '9229:9229' # nodejs debugger
+    environment:
+      - NODE_ENV=development
+      - DD_AGENT_HOST=datadog-agent
+      - DATADOG_AGENT_PORT=8125
+    depends_on:
+      - datadog-agent
+    networks:
+      - default
+
+  # Datadog Agent
+  # Check agent info `docker-compose run datadog-agent /etc/init.d/datadog-agent info`
+  datadog-agent:
+    # https://github.com/DataDog/docker-dd-agent
+    image: datadog/docker-dd-agent:latest
+    environment:
+      # Datadog API Key: https://app.datadoghq.com/account/settings#api
+      - API_KEY=${DATADOG_API_KEY}
+      - NON_LOCAL_TRAFFIC=true
+      - DD_HOSTNAME=local-dev-agent-${USER}
+    networks:
+      - default
+
+networks:
+  default:
+    driver: bridge

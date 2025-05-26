@@ -1,0 +1,36 @@
+name: Send Slack Notifications
+on:
+  workflow_call:
+    inputs:
+      failed:
+        type: string
+        required: true
+
+jobs:
+  on-failure:
+    runs-on: as24-base
+    if: ${{ inputs.failed == 'true' }}
+    steps:
+      - name: Send Slack Notification
+        uses: slackapi/slack-github-action@v1.26.0
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+        with:
+          channel-id: #platform-engineering-support
+          payload: |
+            {
+              "text": "${{ github.repository }} Pipeline failed",
+              "attachments": [
+                {
+                  "pretext": "${{ github.workflow }} - ${{ github.event_name }} on ${{ github.ref }} - <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View Details>",
+                  "color": "a7284a",
+                  "fields": [
+                    {
+                      "title": "Status",
+                      "short": true,
+                      "value": "Failed"
+                    }
+                  ]
+                }
+              ]
+            }

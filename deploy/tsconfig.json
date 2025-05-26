@@ -1,0 +1,3 @@
+{
+  "extends": "@autoscout24/typescript-presets/typescript/node/tsconfig.json"
+}

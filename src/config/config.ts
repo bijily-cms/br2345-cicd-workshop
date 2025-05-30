@@ -7,7 +7,8 @@ const Config = {
   metrics: {
     globalTags: [],
     //dot is necessary at the next line because hot-spots doesn't add it (see https://github.com/brightcove/hot-shots/blob/4fbf70f68c1a2959c5335ed0bbb3000ad1bc9f67/lib/statsd.js#L212)
-    prefix: process.env.DATADOG_PREFIX || 'platform-advocates-cicd-workshop' + '.',
+    prefix:
+      process.env.DATADOG_PREFIX || 'platform-advocates-cicd-workshop' + '.',
     agent: {
       host: process.env.DD_AGENT_HOST || 'localhost',
       port:

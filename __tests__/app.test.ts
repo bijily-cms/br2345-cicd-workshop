@@ -16,11 +16,14 @@ describe('The application', () => {
 
   it('platform-advocates-cicd-workshop route detects the locale from request TLD', async () => {
     const app = application(defaultToguruExpressClient)
-    const response = await request(app as any)('/platform-advocates-cicd-workshop', {
-      headers: {
-        host: 'local.autoscout24.de',
+    const response = await request(app as any)(
+      '/platform-advocates-cicd-workshop',
+      {
+        headers: {
+          host: 'local.autoscout24.de',
+        },
       },
-    })
+    )
 
     expect(response.json()).resolves.toEqual({
       culture: cultures.de_DE.iso,
@@ -30,11 +33,14 @@ describe('The application', () => {
 
   it('API contract test - platform-advocates-cicd-workshop route', async () => {
     const app = application(defaultToguruExpressClient)
-    const response = await request(app as any)('/platform-advocates-cicd-workshop', {
-      headers: {
-        host: 'local.autoscout24.de',
+    const response = await request(app as any)(
+      '/platform-advocates-cicd-workshop',
+      {
+        headers: {
+          host: 'local.autoscout24.de',
+        },
       },
-    })
+    )
 
     expect(response.json()).resolves.toEqual(apiResponse)
   })

@@ -9,20 +9,20 @@ Can be embedded or linked to.
 
 <!-- The following are examples, please make sure to update accordingly and point them always directly to the service where possible-->
 
-| Resource          | Item                                                                                               |
-| ----------------- | -------------------------------------------------------------------------------------------------- |
-| Service Catalog   | [prod](https://catalog.services.as24.tech/service/platform-advocates-cicd-workshop)                           |
-| Service Endpoints | [prod](https://myservice.services.as24.tech/)                                                      |
-| AWS Account       | [as24-account-name](https://as24-sso.awsapps.com/start#/)                                          |
-| FiZZ Pipeline     | [Pipeline](https://myfizz.fizz.services.as24.tech/job/fizz-service/job/master/)                    |
-| Datadog Dashboard | [Datadog Dashboard A](https://app.datadoghq.eu/), [Datadog Dashboard B](https://app.datadoghq.eu/) |
-| SLO Dashboard     | [Datadog SLO Dashboard](https://app.datadoghq.eu/)                                                 |
-| Metrics           | [Cloudwatch](https://eu-west-1.console.aws.amazon.com/cloudwatch/home?region=eu-west-1#metrics:)   |
-| Logs              | [Datadog Logs](https://app.datadoghq.eu/logs?query=service%3Amyservice)                            |
-| Access            | [Access](#access)                                                                                  |
-| Additional Docs   | [Confluence](CHANGEME)                                                                             |
-| Related Service 1 | [Sample Service SC](https://catalog.services.as24.tech/)                                           |
-| Toggles           | [Toguru Panel (tag: platform-advocates-cicd-workshop)](https://toguru-panel.tools.autoscout24.com/#/)         |
+| Resource          | Item                                                                                                  |
+| ----------------- | ----------------------------------------------------------------------------------------------------- |
+| Service Catalog   | [prod](https://catalog.services.as24.tech/service/platform-advocates-cicd-workshop)                   |
+| Service Endpoints | [prod](https://myservice.services.as24.tech/)                                                         |
+| AWS Account       | [as24-account-name](https://as24-sso.awsapps.com/start#/)                                             |
+| FiZZ Pipeline     | [Pipeline](https://myfizz.fizz.services.as24.tech/job/fizz-service/job/master/)                       |
+| Datadog Dashboard | [Datadog Dashboard A](https://app.datadoghq.eu/), [Datadog Dashboard B](https://app.datadoghq.eu/)    |
+| SLO Dashboard     | [Datadog SLO Dashboard](https://app.datadoghq.eu/)                                                    |
+| Metrics           | [Cloudwatch](https://eu-west-1.console.aws.amazon.com/cloudwatch/home?region=eu-west-1#metrics:)      |
+| Logs              | [Datadog Logs](https://app.datadoghq.eu/logs?query=service%3Amyservice)                               |
+| Access            | [Access](#access)                                                                                     |
+| Additional Docs   | [Confluence](CHANGEME)                                                                                |
+| Related Service 1 | [Sample Service SC](https://catalog.services.as24.tech/)                                              |
+| Toggles           | [Toguru Panel (tag: platform-advocates-cicd-workshop)](https://toguru-panel.tools.autoscout24.com/#/) |
 
 ## Required tooling
 

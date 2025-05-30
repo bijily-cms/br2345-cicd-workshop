@@ -40,30 +40,30 @@ To set up the local environment for the CICD workshop, follow these steps:
 
 #### Clone the repository
 
-   ```bash
-   git clone platform-advocates/cicd-workshop
-   cd cicd-workshop
-   ```
+```bash
+git clone platform-advocates/cicd-workshop
+cd cicd-workshop
+```
 
 #### Install dependencies
 
-   ```bash
-   yarn install
-   ```
+```bash
+yarn install
+```
 
 #### Build the CDK code
 
-   ```bash
-   yarn build
-   ```
+```bash
+yarn build
+```
 
 #### Deploy the GitHub Actions roles
 
-   ```bash
-   yarn deploy
-   ```
+```bash
+yarn deploy
+```
 
 #### Verify the deployment
 
-   - Check the AWS console to ensure the roles are created successfully.
-   - Verify that the GitHub Actions roles are configured correctly in your GitHub repository settings.
+- Check the AWS console to ensure the roles are created successfully.
+- Verify that the GitHub Actions roles are configured correctly in your GitHub repository settings.

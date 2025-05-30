@@ -4,7 +4,7 @@ import { GitHubActionRoles } from '../lib/github-action-roles'
 
 const app = new App({
   metadata: {
-    segment: 'as24-platform-engineering',
+    segment: 'developer',
     team: 'as24-platform-advocates',
   },
 })

@@ -24,7 +24,7 @@ export class Service extends Stack {
       memory: 256,
       cpu: 128,
       cpuArchitecture: 'arm64',
-      loadBalancerExposure: 'internal',
+      loadBalancerExposure: 'external',
       containerPort: 3000,
       minCapacity: 1,
       healthCheckPath: '/diagnostics/heartbeat',

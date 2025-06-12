@@ -10,3 +10,4 @@ cdk.out/
 cdk.context.json
 target/
 .eslintcache
+.DS_Store

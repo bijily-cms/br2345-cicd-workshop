@@ -34,7 +34,7 @@ exports[`Service stack generated template does not change unexpectedly 1`] = `
       Memory: 256
       Cpu: 128
       CpuArchitecture: arm64
-      LoadBalancerExposure: internal
+      LoadBalancerExposure: external
       LoadBalancerAlgorithmType: round_robin
       SecurityControls:
         onlyAllowCloudfrontTraffic: Disabled

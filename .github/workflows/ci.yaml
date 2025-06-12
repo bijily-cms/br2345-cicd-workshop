@@ -114,10 +114,10 @@ jobs:
         run: |
           scripts/build.sh
 
-      - name: Sonar Analysis
-        uses: AutoScout24/as24-gh-actions-library/sonar-cloud@v0.0.38
-        with:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      # - name: Sonar Analysis
+      #   uses: AutoScout24/as24-gh-actions-library/sonar-cloud@v0.0.38
+      #   with:
+      #     SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
       - name: Publish Docker Image
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'

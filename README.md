@@ -30,15 +30,14 @@ By the end of this workshop, you'll have:
 ### 1. Repository Setup
 ```bash
 # Clone the workshop repository with your initials
-git clone git@github.com:Scout24/platform-advocates-cicd-workshop.git workshop-[your-initials]
-cd workshop-[your-initials]
+git clone git@github.com:Scout24/platform-advocates-cicd-workshop.git [your-initials]-cicd-workshop
+cd [your-initials]-cicd-workshop
 
 # Switch to the starting branch (minimal setup)
 git checkout workshop-start
 
-# Set your unique service name
-export SERVICE_NAME="pad-cicd-workshop-$(whoami)"
-echo "export SERVICE_NAME=$SERVICE_NAME" >> ~/.bashrc
+# Set your unique service name in parameters.sh
+export SERVICE="[your-initials]-cicd-workshop"
 ```
 
 ### 2. Install Dependencies
@@ -59,10 +58,8 @@ curl http://localhost:3000/diagnostics/heartbeat
 
 ### 4. AWS Authentication
 ```bash
-# Configure AWS CLI with playground account
-aws configure
-# or use scloud if available
-scloud login
+# Uuse scloud if available
+scloud account login as24-playground AdminAccess
 ```
 
 ## Workshop Structure (2 Hours)

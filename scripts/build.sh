@@ -26,7 +26,7 @@ CACHE_FROM="type=registry,ref=${ECR_REGISTRY}:cache"
 docker buildx build \
   --build-arg FAST_HTTPAUTH \
   --build-arg FAST_EMAIL \
-  --platform linux/amd64,linux/arm64 \
+  --platform linux/arm64 \
   --cache-from="${CACHE_FROM}" \
   --cache-to="${CACHE_TO}" \
   --tag "${SERVICE}:${DOCKER_TAG}" \

@@ -94,11 +94,11 @@ scloud account login as24-playground AdminAccess
 ### During Workshop
 ```bash
 # Build and test locally
-yarn build
-yarn test
+yarn test:ci
+yarn test:ci -u # To update snaphosts
 
 # Build Docker image
-docker build -t $SERVICE_NAME:latest .
+./src/build.sh
 
 # Deploy infrastructure
 ./scripts/deploy-ecr.sh

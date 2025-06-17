@@ -6,4 +6,4 @@ source "$MYDIR/parameters.sh"
 cd "$MYDIR/.."
 
 yarn --cwd deploy install --frozen-lockfile
-yarn --cwd deploy cdk synth --context dockerTag="${DOCKER_TAG}" --context awsRegion="${AWS_REGION}" --context awsAccount="${AWS_ACCOUNT_ID}" ${SERVICE}
+yarn --cwd deploy cdk synth --context dockerTag="${DOCKER_TAG}" --context awsRegion="${AWS_REGION}" --context awsAccount="${ECR_ACCOUNT_ID}" ${SERVICE}

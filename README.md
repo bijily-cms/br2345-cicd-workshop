@@ -27,22 +27,6 @@ By the end of this workshop, you'll have:
 
 ## Pre-Workshop Setup
 
-### Environment Setup Checklist
-Before starting the workshop, ensure you have:
-
-```bash
-# ✅ Required Tools Check
-node --version    # Should be 18+ 
-yarn --version    # Should be 1.22+
-aws --version     # AWS CLI v2
-git --version     # Any recent version
-docker --version  # Optional for local testing
-
-# ✅ Access Check  
-aws sts get-caller-identity  # Should show AS24 playground account
-gh auth status              # Should show GitHub access
-```
-
 ### 1. Repository Setup
 ```bash
 # Clone the workshop repository with your initials
@@ -51,9 +35,6 @@ cd [your-initials]-cicd-workshop
 
 # Switch to the starting branch (minimal setup)
 git checkout workshop-start
-
-# Create your own branch to track progress
-git checkout -b workshop-progress
 
 # Set your unique service name in parameters.sh
 export SERVICE="[your-initials]-cicd-workshop"
@@ -81,9 +62,7 @@ curl http://localhost:3000/diagnostics/heartbeat
 scloud account login as24-playground AdminAccess
 ```
 
-## Workshop Structure (2.5-3 Hours Realistic)
-
-> **Note**: While designed for 2 hours, first-time participants typically need 2.5-3 hours to complete all steps with understanding.
+## Workshop Structure (2 Hours)
 
 ### Phase 1: Understanding the Foundation (20 min)
 **"What Are We Building?"**
@@ -101,16 +80,11 @@ scloud account login as24-playground AdminAccess
 - Identify missing CI/CD components
 
 #### Step 3: Personalize Your Service (5 min)
-Edit `scripts/parameters.sh` - **Important**: Use YOUR initials consistently:
+Edit `scripts/parameters.sh`:
 ```bash
 export SERVICE="[your-initials]-cicd-workshop"
 export REPOSITORY="[your-initials]-cicd-workshop"
-# Example: If your name is John Doe:
-# export SERVICE="jd-cicd-workshop" 
-# export REPOSITORY="jd-cicd-workshop"
 ```
-
-**Note**: This naming convention prevents conflicts between workshop participants.
 
 ### Phase 2: Infrastructure as Code (45 min)
 **"Building Your Deployment Foundation"**
@@ -242,145 +216,20 @@ chmod +x scripts/deploy-gh-action-roles.sh
 ### Phase 3: Containerization & Build Process (35 min)
 **"Packaging Your Application"**
 
-#### Step 7: Create Dockerfile (10 min)
+#### Step 7: Create Dockerfile (15 min)
+- Build multi-stage Docker image
+- Optimize for security and size
+- Test local Docker build process
 
-**Create a production-ready multi-stage Dockerfile:**
+#### Step 8: Build Automation Scripts (10 min)
+- Create build scripts for CI/CD process
+- Implement Docker image building and pushing
+- Test local build workflow
 
-Create `Dockerfile` in the root directory:
-
-```dockerfile
-# Build stage
-FROM node:22-alpine AS builder
-WORKDIR /app
-
-# Copy package files
-COPY package*.json yarn.lock ./
-RUN yarn install --frozen-lockfile
-
-# Copy source code and build
-COPY . .
-RUN yarn build
-
-# Production stage
-FROM as24/al23/node20:latest
-WORKDIR /app
-
-# Copy package files and install production deps only
-COPY package*.json yarn.lock ./
-RUN yarn install --frozen-lockfile --production
-
-# Copy built application
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/src ./src
-
-# Expose port and set user
-EXPOSE 3000
-USER node
-
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost:3000/diagnostics/heartbeat || exit 1
-
-CMD ["node", "dist/index.js"]
-```
-
-**Test locally:**
-```bash
-docker build -t workshop-app .
-docker run -p 3000:3000 workshop-app
-# Test: curl http://localhost:3000/diagnostics/heartbeat
-```
-
-**Understanding:** Multi-stage builds keep images small and secure by separating build tools from runtime.
-
-#### Step 8: Create Build Scripts (15 min)
-
-**Check your existing build script:**
-
-Look at `scripts/build.sh` - it should already exist. Let's examine it:
-
-```bash
-cat scripts/build.sh
-```
-
-**If missing, create `scripts/build.sh`:**
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-MYDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
-source "$MYDIR/parameters.sh"
-
-echo "Building Docker image for $SERVICE..."
-
-# Build the Docker image
-docker build \
-  --tag "$ECR_REPOSITORY:$DOCKER_TAG" \
-  --tag "$ECR_REPOSITORY:latest" \
-  .
-
-echo "✅ Built image: $ECR_REPOSITORY:$DOCKER_TAG"
-```
-
-**Create `scripts/publish.sh` for pushing to ECR:**
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-MYDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
-source "$MYDIR/parameters.sh"
-
-echo "Publishing Docker image to ECR..."
-
-# Login to ECR
-aws ecr get-login-password --region "$AWS_REGION" | \
-  docker login --username AWS --password-stdin "$ECR_REPOSITORY"
-
-# Push both tags
-docker push "$ECR_REPOSITORY:$DOCKER_TAG"
-docker push "$ECR_REPOSITORY:latest"
-
-echo "✅ Published: $ECR_REPOSITORY:$DOCKER_TAG"
-```
-
-**Make scripts executable and test:**
-```bash
-chmod +x scripts/build.sh scripts/publish.sh
-./scripts/build.sh
-```
-
-**Understanding:** These scripts automate Docker builds and ECR publishing for both local and CI/CD use.
-
-#### Step 9: Deploy ECR and Service (10 min)
-
-**Deploy the ECR repository first:**
-
-```bash
-./scripts/deploy-ecr.sh
-```
-
-**Build and push your first image:**
-
-```bash
-# Build locally and push to ECR
-./scripts/build.sh
-./scripts/publish.sh
-```
-
-**Deploy the service:**
-
-```bash
-./scripts/deploy.sh
-```
-
-**Verify deployment:**
-- Check AWS ECS console for running service
-- Get the service URL from CDK outputs
-- Test the health endpoint on the deployed service
-
-**Understanding:** We deploy ECR first, then push images, then deploy the service that references those images.
+#### Step 9: Deploy Your Service (10 min)
+- Push Docker image to ECR
+- Deploy service stack to AWS
+- Verify service is running in production
 
 ### Phase 4: CI/CD Pipeline (35 min)
 **"Automating Everything"**
@@ -633,18 +482,280 @@ jobs:
 
 **Understanding:** This is a reusable workflow that other workflows can call when they fail.
 
-### Phase 5: Verification & Wrap-up (15 min)
-**"Seeing It All Work"**
+**1. Create `.github/workflows/ci.yaml` (Main CI Pipeline):**
 
-#### Step 17: Test Complete Pipeline (10 min)
-- Make a code change and push to trigger CI/CD
-- Monitor the full automated deployment process
-- Verify your service updates automatically
+```yaml
+name: Continuous Integration
 
-#### Step 18: Compare with Target (5 min)
-- Compare your `master` branch with `complete` branch
-- Celebrate your CI/CD pipeline achievement
-- Plan next steps and cleanup
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: write
+  pull-requests: write
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+env:
+  VERSION: "${{ github.run_number }}-${{ github.run_attempt }}"
+  GH_TOKEN: ${{ github.token }}
+  FAST_HTTPAUTH: ${{ secrets.FAST_HTTPAUTH }}
+  FAST_TOKEN: ${{ secrets.FAST_TOKEN }}
+  FAST_USER: ${{ secrets.FAST_USER }}
+  FAST_EMAIL: ${{ secrets.FAST_EMAIL }}
+  AWS_ACCOUNT_ID: 347998200077
+  AWS_REGION: eu-west-1
+  SERVICE: [your-initials]-cicd-workshop
+  BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+
+jobs:
+  BuildCDK:
+    name: Building CDK
+    runs-on: as24-docker-arm
+    outputs:
+      VERSION: ${{ env.VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Yarn
+        run: npm -g install yarn
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/GithubActionsRole-Build-${{ github.event.repository.name }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Cache dependencies
+        uses: AutoScout24/as24-gh-actions-library/cache@v0.0.33
+        with:
+          path: |
+            /home/runner/.cache/yarn
+          key: yarn-cache-${{ hashFiles('deploy/yarn.lock') }}
+      - name: Synth
+        run: scripts/synth.sh
+      - name: Publish
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        run: |
+          cd deploy
+          zip -r cdk.out.zip cdk.out
+          curl --fail-with-body -u $FAST_USER:$FAST_TOKEN --upload-file cdk.out.zip "https://fast.services.as24.tech/artifactory/github-actions-artefacts/${{ env.SERVICE }}/${{ env.BRANCH_NAME }}-${{ env.VERSION }}/cdk.out.zip"
+
+  BuildApp:
+    name: Building Service
+    runs-on: as24-docker-arm
+    outputs:
+      VERSION: ${{ env.VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Yarn
+        run: npm -g install yarn
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/GithubActionsRole-Build-${{ github.event.repository.name }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Cache dependencies
+        uses: AutoScout24/as24-gh-actions-library/cache@v0.0.33
+        with:
+          path: |
+            /home/runner/.cache/yarn
+          key: yarn-cache-${{ hashFiles('yarn.lock') }}
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build Docker Image
+        run: scripts/build.sh
+      - name: Publish Docker Image
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        run: scripts/publish.sh
+
+  PostBuild:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    runs-on: as24-base-arm
+    outputs:
+      VERSION: ${{ env.VERSION }}
+    needs:
+      - BuildApp
+      - BuildCDK
+    steps:
+      - name: Versions
+        run: echo "App version: ${{env.VERSION}}"
+      - uses: actions/checkout@v4
+      - name: Create tag and release
+        run: |
+          git config user.name $GITHUB_ACTOR
+          git config user.email $GITHUB_ACTOR@users.noreply.github.com
+          git tag -a ${{env.VERSION}} -m "Release ${{env.VERSION}}"
+          git push origin ${{env.VERSION}}
+
+  CD:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    needs: 
+      - PostBuild
+    uses: ./.github/workflows/cd.yaml
+    secrets: inherit
+    with:
+      version: ${{ needs.PostBuild.outputs.VERSION }}
+
+  SendSlackNotification:
+    if: failure()
+    needs:
+      - BuildApp
+      - BuildCDK
+    uses: ./.github/workflows/slack-notification.yaml
+    secrets: inherit
+    with:
+      failed: true
+```
+
+**2. Create `.github/workflows/cd.yaml` (Continuous Delivery):**
+
+```yaml
+name: Continuous Delivery
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: write
+  pull-requests: write
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+        description: Artifact version to deploy
+  workflow_dispatch:
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  FAST_HTTPAUTH: ${{ secrets.FAST_HTTPAUTH }}
+  FAST_TOKEN: ${{ secrets.FAST_TOKEN }}
+  FAST_USER: ${{ secrets.FAST_USER }}
+  FAST_EMAIL: ${{ secrets.FAST_EMAIL }}
+  AWS_ACCOUNT_ID: 347998200077
+  AWS_REGION: eu-west-1
+  SERVICE: pad-cicd-workshop
+  VERSION: ${{ inputs.VERSION || github.ref_name }}
+  BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+
+jobs:
+  Deploy:
+    environment:
+      name: prod
+      url: ${{ steps.Deploying.outputs.ENDPOINT_URL }}
+    runs-on: as24-docker-arm
+    steps:
+      - name: Check if version was passed as input
+        run: |
+          echo "Checking if version ${VERSION} was provided..."
+          if [ "${VERSION}" == "" ]; then
+            echo "Version is empty, exiting..."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Yarn
+        run: npm -g install yarn
+      - name: Preparing artifact
+        run: |
+          echo "Pulling build artifact ${VERSION}..."
+          curl -o release.zip --fail-with-body -u $FAST_USER:$FAST_TOKEN "https://fast.services.as24.tech/artifactory/github-actions-artefacts/${{ env.SERVICE }}/${{ env.BRANCH_NAME }}-${{ env.VERSION }}/cdk.out.zip"
+          unzip -o release.zip -d deploy
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/GithubActionsRole-Deploy-${{ github.event.repository.name }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Deploy
+        id: Deploying
+        run: scripts/deploy.sh
+
+  SendSlackNotification:
+    if: failure()
+    needs: 
+      - Deploy
+    uses: ./.github/workflows/slack-notification.yaml
+    secrets: inherit
+    with:
+      failed: true
+```
+
+**3. Create `.github/workflows/slack-notification.yaml` (Notifications):**
+
+```yaml
+name: Send Slack Notifications
+on:
+  workflow_call:
+    inputs:
+      failed:
+        type: string
+        required: true
+
+jobs:
+  on-failure:
+    runs-on: as24-base
+    if: ${{ inputs.failed == 'true' }}
+    steps:
+      - name: Send Slack Notification
+        uses: slackapi/slack-github-action@v1.26.0
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+        with:
+          channel-id: #platform-engineering-support
+          payload: |
+            {
+              "text": "${{ github.repository }} Pipeline failed",
+              "attachments": [
+                {
+                  "pretext": "${{ github.workflow }} - ${{ github.event_name }} on ${{ github.ref }} - <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View Details>",
+                  "color": "a7284a",
+                  "fields": [
+                    {
+                      "title": "Status",
+                      "short": true,
+                      "value": "Failed"
+                    }
+                  ]
+                }
+              ]
+            }
+```
+
+#### Step 11: Configure AWS Authentication (10 min)
+- Set up OIDC for GitHub Actions
+- Configure AWS IAM roles and permissions
+- Test automated deployment process
+
+#### Step 12: End-to-End Testing (5 min)
+- Trigger pipeline via git push
+- Monitor deployment in GitHub Actions
+- Verify automated deployment works
 
 ### Phase 5: Verification & Wrap-up (15 min)
 **"Seeing It All Work"**
@@ -665,107 +776,17 @@ jobs:
 ```bash
 # Build and test locally
 yarn test:ci
-yarn test:ci -u # To update snapshots after renaming services & cdk changes
+yarn test:ci -u # To update snaphosts after renaming services & cdk changes
 
-# Build locally  
-./scripts/build.sh
+# Build locally
+./src/build.sh
 
-# Check CDK diff before deploying
-cd deploy && yarn cdk diff
-
-# Deploy individual stacks
-./scripts/deploy-ecr.sh          # ECR repository
-./scripts/deploy-gh-action-roles.sh  # GitHub Actions roles  
-./scripts/deploy.sh              # Main service
-```
-
-## Troubleshooting Guide
-
-### 🚨 Common Issues & Solutions
-
-#### "Role not found" or "Access Denied" 
+### Troubleshooting
 ```bash
-# Check AWS authentication
-aws sts get-caller-identity
+# Bootstrap the account (if needed)
+npx cdk bootstrap <aws://ACCOUNT_ID/AWS_REGION>
 
-# Ensure you're in the playground account
-# Account ID should be: 347998200077
-
-# Re-authenticate if needed
-scloud account login as24-playground AdminAccess
 ```
-
-#### "Repository does not exist" in ECR
-```bash
-# Deploy ECR first before building images
-./scripts/deploy-ecr.sh
-
-# Then build and push
-./scripts/build.sh
-./scripts/publish.sh
-```
-
-#### "Docker command not found"
-```bash
-# Install Docker (macOS)
-brew install --cask docker
-
-# Or skip local Docker testing
-# The CI/CD pipeline will build images for you
-```
-
-#### GitHub Actions failing with "unauthorized"
-```bash
-# Ensure GitHub Actions roles are deployed
-./scripts/deploy-gh-action-roles.sh
-
-# Check role ARNs in AWS IAM console
-# Should see: GithubActionsRole-Build-[repo-name]
-#            GithubActionsRole-Deploy-[repo-name]
-```
-
-#### "yarn install" fails
-```bash
-# Clear cache and reinstall
-rm -rf node_modules yarn.lock
-yarn install
-
-# For deploy directory
-cd deploy
-rm -rf node_modules yarn.lock  
-yarn install
-```
-
-#### CDK bootstrap required
-```bash
-# Bootstrap CDK in the playground account
-cd deploy
-yarn cdk bootstrap aws://347998200077/eu-west-1
-```
-
-#### Service won't start locally
-```bash
-# Check if port 3000 is already in use
-lsof -ti:3000
-
-# Kill process if needed
-kill -9 $(lsof -ti:3000)
-
-# Try starting again
-yarn start
-```
-
-### 📞 Getting Help
-
-**During Workshop:**
-- Raise your hand or ask in chat
-- Check the troubleshooting section above
-- Compare your code with the `complete` branch
-
-**After Workshop:**
-- **Slack**: #platform-advocates-tech-onboarding-support  
-- **Documentation**: [AS24 Platform Docs](https://docs.services.as24.tech/products/github/actions/overview/)
-- **Actions Library**: [AS24 GitHub Actions](https://github.com/AutoScout24/as24-gh-actions-library)
 
 ## Architecture Overview
 
@@ -809,29 +830,25 @@ npx cdk destroy ${SERVICE}-ecr
 - **Documentation**: [AS24 Platform Docs](https://docs.services.as24.tech/products/github/actions/overview/)
 - **Custom actions**: [as24 actions library](https://github.com/AutoScout24/as24-gh-actions-library)
 
-## Files You'll Create During Workshop
+## Files You'll change or create During Workshop
 
 ```
 workshop-[initials]/
-├── Dockerfile                           # Step 7 - Multi-stage container
 ├── deploy/
 │   ├── lib/
-│   │   └── github-action-roles.ts      # Step 4 - IAM roles for CI/CD
+│   │   └── github-actions-roles.ts
 │   └── bin/
-│       └── index.ts                    # Step 5 - Updated with roles
+│       └── index.ts
 ├── scripts/
-│   ├── deploy-gh-action-roles.sh       # Step 5 - Deploy IAM roles
-│   ├── build.sh                        # Step 8 - Docker build (if missing)
-│   ├── publish.sh                      # Step 8 - ECR push (if missing)
-│   └── parameters.sh                   # Step 3 - Personalized config
-└── .github/
-    └── workflows/
-        ├── ci.yaml                     # Steps 10-15 - CI pipeline
-        ├── cd.yaml                     # Step 14 - CD pipeline  
-        └── slack-notification.yaml     # Step 16 - Notifications
+│   ├── deploy-gh-action-roles.sh
+│   └── parameters.sh
+├── .github/
+│   └── workflows/
+│       ├── ci.yaml
+│       ├── cd.yaml
+│       └── bootstrap.yaml
+└── README.md
 ```
-
-**Expected outcome**: A complete, working CI/CD pipeline that builds, tests, and deploys your service automatically on every push to master.
 
 ## Learning Objectives
 
@@ -853,8 +870,7 @@ By completing this workshop, you will:
 
 ---
 
-**Workshop Duration**: 2.5-3 hours (realistic estimate)  
+**Workshop Duration**: 2 hours  
 **Difficulty Level**: Intermediate  
 **Prerequisites**: Basic knowledge of Node.js, Git, and AWS concepts
-**Best for**: Engineers new to CI/CD or wanting to learn AS24-specific patterns
 ``````

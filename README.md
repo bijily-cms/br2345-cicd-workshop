@@ -2,6 +2,18 @@
 
 A hands-on workshop where you'll deploy Node.js service into infinity (AS24 EKS) application with full CI/CD pipeline.
 
+## 🚀 Quick Navigation
+
+| Phase | Focus | Key Steps |
+|-------|-------|-----------|
+| **Phase 1** | [Understanding Foundation](#phase-1-understanding-the-foundation-20-min) | Explore app, compare target state |
+| **Phase 2** | [Infrastructure as Code](#phase-2-infrastructure-as-code-45-min) | GitHub Actions roles, ECR, CDK |
+| **Phase 3** | [Containerization](#phase-3-containerization--build-process-35-min) | Docker, build scripts, ECR push |
+| **Phase 4** | [CI/CD Pipeline](#phase-4-cicd-pipeline-35-min) | GitHub Actions workflows |
+| **Phase 5** | [Verification](#phase-5-verification--wrap-up-15-min) | End-to-end testing |
+
+⏱️ **Total Time**: 2.5-3 hours | 🎯 **Skill Level**: Intermediate
+
 ## What You'll Build
 
 By the end of this workshop, you'll have:
@@ -10,6 +22,16 @@ By the end of this workshop, you'll have:
 - ✅ ECR repository for Docker images  
 - ✅ Automated CI/CD pipeline with GitHub Actions
 - ✅ Production-ready service deployment on AWS
+
+## Workshop Philosophy
+
+This workshop follows a **"progressive complexity"** approach:
+- **Start Simple**: Begin with basic concepts and working examples
+- **Build Incrementally**: Add complexity step by step
+- **Test Frequently**: Verify each component works before moving on
+- **Learn by Doing**: Hands-on experience with real AWS and GitHub infrastructure
+
+You'll move from a minimal starting point to a complete, production-ready CI/CD pipeline.
 
 ## Prerequisites
 
@@ -27,16 +49,30 @@ By the end of this workshop, you'll have:
 
 ## Pre-Workshop Setup
 
+### Environment Setup Checklist
+Before starting the workshop, ensure you have:
+
+```bash
+# ✅ Required Tools Check
+node --version    # Should be 18+ 
+yarn --version    # Should be 1.22+
+aws --version     # AWS CLI v2
+git --version     # Any recent version
+docker --version  # Optional for local testing
+
+# ✅ Access Check  
+aws sts get-caller-identity  # Should show AS24 playground account (347998200077)
+gh auth status              # Should show GitHub access
+```
+
 ### 1. Repository Setup
 ```bash
 # Clone the workshop repository with your initials
 git clone git@github.com:AutoScout24/platform-advocates-cicd-workshop.git [your-initials]-cicd-workshop
 cd [your-initials]-cicd-workshop
 
-# Switch to the starting branch (minimal setup)
-git checkout workshop-start
-
 # Set your unique service name in parameters.sh
+# Edit the SERVICE variable to use your initials
 export SERVICE="[your-initials]-cicd-workshop"
 ```
 
@@ -62,7 +98,43 @@ curl http://localhost:3000/diagnostics/heartbeat
 scloud account login as24-playground AdminAccess
 ```
 
-## Workshop Structure (2 Hours)
+## 📋 Workshop Progress Tracker
+
+**Use this checklist to track your progress:**
+
+### Phase 1: Foundation ✅
+- [ ] Step 1: Explored current state and tested locally
+- [ ] Step 2: Compare with target state and understand structure
+- [ ] Step 3: Personalized service name in `parameters.sh`
+
+### Phase 2: Infrastructure ✅  
+- [ ] Step 4: Created `github-action-roles.ts`
+- [ ] Step 5: Updated `deploy/bin/index.ts` and deployed roles
+- [ ] Step 6: Verified role creation in AWS console
+
+### Phase 3: Containerization ✅
+- [ ] Step 7: Created production Dockerfile
+- [ ] Step 8: Verified build scripts work locally
+- [ ] Step 9: Deployed ECR and pushed first image
+
+### Phase 4: CI/CD Pipeline ✅
+- [ ] Step 10: Created basic CI workflow (`.github/workflows/ci.yaml`)
+- [ ] Step 11: Added AWS authentication to CI
+- [ ] Step 12: Added CDK build job
+- [ ] Step 13: Added Docker build capability
+- [ ] Step 14: Created deployment workflow (`.github/workflows/cd.yaml`)
+- [ ] Step 15: Connected CI to CD pipeline
+- [ ] Step 16: Added Slack notifications (optional)
+
+### Phase 5: Verification ✅
+- [ ] Step 13: Tested complete pipeline end-to-end
+- [ ] Step 14: Compared with target and planned next steps
+
+**🎯 Workshop Complete**: All checkboxes marked = You've built a production-ready CI/CD pipeline!
+
+## Workshop Structure (2.5-3 Hours Realistic)
+
+> **Note**: While designed for 2 hours, first-time participants typically need 2.5-3 hours to complete all steps with understanding.
 
 ### Phase 1: Understanding the Foundation (20 min)
 **"What Are We Building?"**
@@ -80,11 +152,24 @@ scloud account login as24-playground AdminAccess
 - Identify missing CI/CD components
 
 #### Step 3: Personalize Your Service (5 min)
-Edit `scripts/parameters.sh`:
+Edit `scripts/parameters.sh` - **Important**: Use YOUR initials consistently:
+
+**Before (default):**
+```bash
+export SERVICE="pad-cicd-workshop"
+export REPOSITORY="platform-advocates-cicd-workshop"
+```
+
+**After (your changes):**
 ```bash
 export SERVICE="[your-initials]-cicd-workshop"
-export REPOSITORY="[your-initials]-cicd-workshop"
+export REPOSITORY="[your-initials]-cicd-workshop" 
+# Example: If your name is John Doe:
+# export SERVICE="jd-cicd-workshop" 
+# export REPOSITORY="jd-cicd-workshop"
 ```
+
+**Note**: This naming convention prevents conflicts between workshop participants.
 
 ### Phase 2: Infrastructure as Code (45 min)
 **"Building Your Deployment Foundation"**
@@ -153,8 +238,8 @@ const app = new App({
   },
 })
 
-const serviceName = 'pad-cicd-workshop'
-const repoName = 'platform-advocates-cicd-workshop'
+const serviceName = '[your-initials]-cicd-workshop'
+const repoName = '[your-ininitials]-cicd-workshop'
 const dockerTag = app.node.tryGetContext('dockerTag')
 
 if (!dockerTag) {
@@ -778,8 +863,8 @@ jobs:
 yarn test:ci
 yarn test:ci -u # To update snaphosts after renaming services & cdk changes
 
-# Build locally
-./src/build.sh
+# Build locally  
+./scripts/build.sh
 
 ### Troubleshooting
 ```bash

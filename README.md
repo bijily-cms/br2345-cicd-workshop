@@ -1,6 +1,6 @@
 # Platform Advocates CI/CD Workshop
 
-A hands-on workshop where you'll transform a basic Node.js service into a production-ready application with full CI/CD pipeline in 2 hours.
+A hands-on workshop where you'll deploy Node.js service into a infinity (AS24 EKS) application with full CI/CD pipeline.
 
 ## What You'll Build
 
@@ -25,7 +25,7 @@ By the end of this workshop, you'll have:
 - **Docker**: For containerization (optional for local testing)
 - **IDE**: VSCode recommended, or any IDE of your choice
 
-## Pre-Workshop Setup (Complete 1 Week Before)
+## Pre-Workshop Setup
 
 ### 1. Repository Setup
 ```bash
@@ -65,63 +65,106 @@ scloud account login as24-playground AdminAccess
 ## Workshop Structure (2 Hours)
 
 ### Phase 1: Understanding the Foundation (20 min)
-- Explore the current application state
-- Compare with the target architecture (master branch)
-- Set up personalized service configuration
+**"What Are We Building?"**
+
+#### Step 1: Explore Current State (5 min)
+- Examine the basic Node.js service on `master` branch
+- Test the application locally
+- Identify what's missing for production deployment
+
+#### Step 2: Compare with Target (10 min)
+- Explore the `complete` branch to see the end goal
+- Understand the CI/CD components you'll build
+- Identify the gaps between current and target state
+
+#### Step 3: Set Up Your Environment (5 min)
+- Configure personalized service name
+- Set up AWS authentication
+- Prepare development environment
 
 ### Phase 2: Infrastructure as Code (45 min)
-- Create ECR repository with CDK
-- Build service deployment infrastructure
-- Understand AWS CDK patterns and best practices
+**"Building Your Deployment Foundation"**
+
+#### Step 4: Create CDK Structure (15 min)
+- Set up CDK project structure (`deploy/` directory)
+- Create ECR repository stack for Docker images
+- Understand AWS CDK patterns and constructs
+
+#### Step 5: Build Service Infrastructure (20 min)
+- Create service deployment stack using InfinityService
+- Configure container specifications and health checks
+- Set up load balancer and networking
+
+#### Step 6: Deploy ECR Repository (10 min)
+- Deploy ECR stack to AWS
+- Test ECR authentication and access
+- Understand infrastructure dependencies
 
 ### Phase 3: Containerization & Build Process (35 min)
-- Create optimized Dockerfile with multi-stage builds
-- Build automation scripts
-- Integrate with AWS ECR
+**"Packaging Your Application"**
+
+#### Step 7: Create Dockerfile (15 min)
+- Build multi-stage Docker image
+- Optimize for security and size
+- Test local Docker build process
+
+#### Step 8: Build Automation Scripts (10 min)
+- Create build scripts for CI/CD process
+- Implement Docker image building and pushing
+- Test local build workflow
+
+#### Step 9: Deploy Your Service (10 min)
+- Push Docker image to ECR
+- Deploy service stack to AWS
+- Verify service is running in production
 
 ### Phase 4: CI/CD Pipeline (35 min)
-- Set up GitHub Actions workflow
-- Configure AWS authentication for CI/CD
-- Implement automated testing and deployment
+**"Automating Everything"**
 
-### Phase 5: Testing & Verification (15 min)
-- Deploy your service to AWS
-- Verify end-to-end functionality
-- Test the complete CI/CD pipeline
+#### Step 10: Create GitHub Actions Workflow (20 min)
+- Set up CI/CD workflow file
+- Configure automated testing pipeline
+- Implement build and deployment stages
 
+#### Step 11: Configure AWS Authentication (10 min)
+- Set up OIDC for GitHub Actions
+- Configure AWS IAM roles and permissions
+- Test automated deployment process
+
+#### Step 12: End-to-End Testing (5 min)
+- Trigger pipeline via git push
+- Monitor deployment in GitHub Actions
+- Verify automated deployment works
+
+### Phase 5: Verification & Wrap-up (15 min)
+**"Seeing It All Work"**
+
+#### Step 13: Test Complete Pipeline (10 min)
+- Make a code change and push to trigger CI/CD
+- Monitor the full automated deployment process
+- Verify your service updates automatically
+
+#### Step 14: Compare with Target (5 min)
+- Compare your `master` branch with `complete` branch
+- Celebrate your CI/CD pipeline achievement
+- Plan next steps and cleanup
+````markdown
 ## Quick Start Commands
 
 ### During Workshop
 ```bash
 # Build and test locally
 yarn test:ci
-yarn test:ci -u # To update snaphosts
+yarn test:ci -u # To update snaphosts after renaming services & cdk changes
 
-# Build Docker image
+# Build locally
 ./src/build.sh
-
-# Deploy infrastructure
-./scripts/deploy-ecr.sh
-npx cdk deploy ${SERVICE_NAME}-service --require-approval never
-
-# Check deployment status
-aws cloudformation describe-stacks --stack-name ${SERVICE_NAME}-service
-```
 
 ### Troubleshooting
 ```bash
-# CDK Bootstrap (if needed)
-npx cdk bootstrap
+# Bootstrap the account (if needed)
+npx cdk bootstrap <aws://ACCOUNT_ID/AWS_REGION>
 
-# Check Docker daemon
-docker --version
-docker ps
-
-# Verify AWS access
-aws sts get-caller-identity
-
-# Check ECR repository
-aws ecr describe-repositories --repository-names $SERVICE_NAME
 ```
 
 ## Architecture Overview
@@ -151,44 +194,39 @@ aws ecr describe-repositories --repository-names $SERVICE_NAME
 ### Cleanup Resources
 ```bash
 # Clean up AWS resources to avoid charges
-npx cdk destroy ${SERVICE_NAME}-service
-npx cdk destroy ${SERVICE_NAME}-ecr
+npx cdk destroy ${SERVICE}-service
+npx cdk destroy ${SERVICE}-ecr
 
-# Verify cleanup
-aws cloudformation list-stacks --stack-status-filter DELETE_COMPLETE
 ```
 
 ### Next Steps
-- **Advanced Features**: Implement blue-green deployments, add monitoring
-- **Multiple Environments**: Set up dev/staging/production pipelines  
+- **Advanced Features**: Add some datadog monitors or changes widgets
 - **Integration Tests**: Add comprehensive test suites
 - **Security**: Implement security scanning and compliance checks
 
 ### Support Resources
-- **Workshop Slack**: #cicd-workshop channel
-- **AWS Console**: https://console.aws.amazon.com
-- **Documentation**: Internal AS24 CI/CD guidelines
-- **GitHub Actions Logs**: Check your repository's Actions tab
+- **Platform Onboarding Slack**: #platform-advocates-tech-onboarding-support
+- **Documentation**: [AS24 Platform Docs](https://docs.services.as24.tech/products/github/actions/overview/)
+- **Custom actions**: [as24 actions library](https://github.com/AutoScout24/as24-gh-actions-library)
 
-## Files You'll Create During Workshop
+## Files You'll change or create During Workshop
 
 ```
 workshop-[initials]/
 ├── deploy/
 │   ├── lib/
-│   │   ├── ecr-stack.ts
-│   │   └── service-stack.ts
-│   └── app.ts
+│   │   └── github-actions-roles.ts
+│   └── bin/
+│       └── index.ts
 ├── scripts/
-│   ├── build.sh
-│   ├── deploy-ecr.sh
+│   ├── deploy-gh-action-roles.sh
 │   └── parameters.sh
 ├── .github/
 │   └── workflows/
-│       └── ci-cd.yml
-├── Dockerfile
-├── .dockerignore
-└── README.md (updated)
+│       ├── ci.yaml
+│       ├── cd.yaml
+│       └── bootstrap.yaml
+└── README.md
 ```
 
 ## Learning Objectives

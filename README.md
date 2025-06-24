@@ -7,7 +7,7 @@ A hands-on workshop where you'll deploy Node.js service into infinity (AS24 EKS)
 | Phase | Focus | Key Steps |
 |-------|-------|-----------|
 | **Phase 1** | [Understanding Foundation](#phase-1-understanding-the-foundation-20-min) | Explore app, compare target state |
-| **Phase 2** | [Infrastructure as Code](#phase-2-infrastructure-as-code-45-min) | GitHub Actions roles, ECR, CDK |
+| **Phase 2** | [Infrastructure as Code](#phase-2-infrastructure-as-code-50-min) | GitHub Actions roles, ECR, CDK |
 | **Phase 3** | [Containerization](#phase-3-containerization--build-process-35-min) | Docker, build scripts, ECR push |
 | **Phase 4** | [CI/CD Pipeline](#phase-4-cicd-pipeline-35-min) | GitHub Actions workflows |
 | **Phase 5** | [Verification](#phase-5-verification--wrap-up-15-min) | End-to-end testing |
@@ -102,33 +102,29 @@ scloud account login as24-playground AdminAccess
 
 ### Phase 1: Foundation ✅
 - [ ] Step 1: Explored current state and tested locally
-- [ ] Step 2: Compare with target state and understand structure
+- [ ] Step 2: Compared with target state and understood structure
 - [ ] Step 3: Personalized service name in `parameters.sh`
 
 ### Phase 2: Infrastructure ✅  
-- [ ] Step 4: Created `github-action-roles.ts`
+- [ ] Step 4: Creating roles in IAC `github-action-roles.ts`
 - [ ] Step 5: Updated `deploy/bin/index.ts` and deployed roles
 - [ ] Step 6: Verified role creation in AWS console
+- [ ] Step 7: Adding `bootstrap.yaml` to automate roles & ECR deployment
 
-### Phase 3: Containerization ✅
-- [ ] Step 7: Created production Dockerfile
-- [ ] Step 8: Verified build scripts work locally
-- [ ] Step 9: Deployed ECR and pushed first image
+### Phase 3: CI/CD Pipeline ✅
+- [ ] Step 8: Created basic CI workflow (`.github/workflows/ci.yaml`)
+- [ ] Step 9: Added AWS authentication to CI
+- [ ] Step 10: Added CDK build job
+- [ ] Step 11: Added Docker build capability
+- [ ] Step 12: Created deployment workflow (`.github/workflows/cd.yaml`)
+- [ ] Step 13: Connected CI to CD pipeline
+- [ ] Step 14: Added Slack notifications (optional)
 
-### Phase 4: CI/CD Pipeline ✅
-- [ ] Step 10: Created basic CI workflow (`.github/workflows/ci.yaml`)
-- [ ] Step 11: Added AWS authentication to CI
-- [ ] Step 12: Added CDK build job
-- [ ] Step 13: Added Docker build capability
-- [ ] Step 14: Created deployment workflow (`.github/workflows/cd.yaml`)
-- [ ] Step 15: Connected CI to CD pipeline
-- [ ] Step 16: Added Slack notifications (optional)
+### Phase 4: Verification ✅
+- [ ] Step 15: Tested complete pipeline end-to-end
+- [ ] Step 16: Compared with target and planned next steps
 
-### Phase 5: Verification ✅
-- [ ] Step 13: Tested complete pipeline end-to-end
-- [ ] Step 14: Compared with target and planned next steps
-
-**🎯 Workshop Complete**: All checkboxes marked = You've built a production-ready CI/CD pipeline!
+<!-- EDIT: Moved the bootstrap workflow from Step 7 in Phase 3 to Step 7 in Phase 2, and renumbered all subsequent steps. -->
 
 ## Workshop Structure (2.5-3 Hours Realistic)
 
@@ -169,7 +165,7 @@ export REPOSITORY="[your-initials]-cicd-workshop"
 
 **Note**: This naming convention prevents conflicts between workshop participants.
 
-### Phase 2: Infrastructure as Code (45 min)
+### Phase 2: Infrastructure as Code (50 min)
 **"Building Your Deployment Foundation"**
 
 #### Step 4: Create GitHub Actions IAM Roles (15 min)
@@ -297,18 +293,13 @@ scloud account login as24-playground AdminAccess # Login to playground account
 - Check AWS IAM console for roles & OIDC existence
 - Verify attached permissions are attached
 
-### Phase 3: Boostrap & Build Process (35 min)
-**"Packaging Your Application"**
+#### Step 7: Adding Bootstrap Workflow to Automate Deployment (10 min)
+Now that we've manually created our roles, let's create a workflow that can automatically deploy both the roles and ECR repository. This makes our infrastructure setup repeatable and version-controlled.
 
-#### Step 7: Bootstrap Pipeline for Roles & ECR (10 min)
+Create a new file at `.github/workflows/bootstrap.yaml`:
 
-**Goal:** Automate the deployment of IAM roles and ECR using a GitHub Actions workflow.
-
-##### 1. Create the Bootstrap Workflow
-
-Create `.github/workflows/bootstrap.yaml` with the following content:
-
-```yaml
+````yaml
+# filepath: .github/workflows/bootstrap.yaml
 name: Bootstrap
 
 permissions:
@@ -353,8 +344,6 @@ jobs:
       - name: Install Yarn
         run: npm -g install yarn
 
-      # Note: This step will fail the first time if the IAM role does not exist yet.
-      # You must manually deploy the roles once using the deploy-gh-action-roles.sh script with admin permissions.
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -366,34 +355,12 @@ jobs:
 
       - name: Deploy ECR
         run: ./scripts/deploy-ecr.sh
-```
+`````
 
-##### 2. How It Works
+### Phase 3: Boostrap & Build Process (35 min)
+**"Packaging Your Application"**
 
-- **Triggers:** Runs on changes to IAM roles or CDK entrypoint files.
-- **AWS Auth:** Uses OIDC to assume the deploy role (must exist first).
-- **Deploys:** 
-  - IAM roles for GitHub Actions (`deploy-gh-action-roles.sh`)
-  - ECR repository (`deploy-ecr.sh`)
-
-##### 3. First-Time Setup
-
-> **Important:** The deploy IAM role must exist before this workflow can run.  
-> Run `./scripts/deploy-gh-action-roles.sh` manually with admin permissions the first time.
-
-##### 4. Test the Workflow
-
-- Make a change to `deploy/lib/github-action-roles.ts` or `deploy/bin/index.ts`.
-- Push to your branch or open a PR.
-- Check the Actions tab for the `Bootstrap` workflow run.
-- Confirm both roles and ECR are deployed successfully.
-
-**Result:** You now have a repeatable, automated way to deploy IAM roles and ECR from GitHub Actions!
-
-### Phase 4: CI/CD Pipeline (35 min)
-**"Automating Everything"**
-
-#### Step 10: Create Basic CI Workflow (8 min)
+#### Step 8: Create Basic CI Workflow (8 min)
 
 **Start with a simple CI workflow that you can test immediately:**
 
@@ -431,7 +398,7 @@ jobs:
    - Go to GitHub Actions tab and watch it run
    - **Understanding:** This workflow runs on every push and tests your basic Node.js application
 
-#### Step 11: Add AWS Authentication (4 min)
+#### Step 9: Add AWS Authentication (4 min)
 
 **Add AWS credentials to your CI workflow:**
 
@@ -485,7 +452,7 @@ jobs:
 
 **Test:** Push and verify AWS authentication works in the GitHub Actions logs.
 
-#### Step 12: Add CDK Build Job (4 min)
+#### Step 10: Add CDK Build Job (4 min)
 
 **Add a separate job for building CDK infrastructure:**
 
@@ -515,7 +482,7 @@ jobs:
 
 **Test:** Push and watch both jobs run in parallel. Check that CDK synthesis creates the expected files.
 
-#### Step 13: Add Docker Build (4 min)
+#### Step 11: Add Docker Build (4 min)
 
 **Add Docker building capability:**
 
@@ -539,7 +506,7 @@ jobs:
 
 **Test:** Push and verify Docker image builds successfully. **Understanding:** This builds your Docker image but doesn't push it anywhere yet.
 
-#### Step 14: Create Deployment Workflow (5 min)
+#### Step 12: Create Deployment Workflow (5 min)
 
 **Create a separate workflow for deployments:**
 
@@ -592,7 +559,7 @@ jobs:
 
 **Test:** Manually trigger this workflow from GitHub Actions UI with version "1.0.0". **Understanding:** This workflow can be called by other workflows or manually triggered.
 
-#### Step 15: Connect CI to CD (5 min)
+#### Step 13: Connect CI to CD (5 min)
 
 **Update your CI workflow to trigger CD on successful builds:**
 
@@ -616,7 +583,7 @@ env:
 
 **Test:** Push to master branch and watch the complete pipeline: CI → CD. **Understanding:** Only successful builds on master trigger deployment.
 
-#### Step 16: Add Slack Notifications (Optional - 2 min)
+#### Step 14: Add Slack Notifications (Optional - 2 min)
 
 **Create `.github/workflows/slack-notification.yaml`:**
 
@@ -639,9 +606,14 @@ jobs:
         # Real Slack integration would go here
 ```
 
-**Understanding:** This is a reusable workflow that other workflows can call when they fail.
+### Phase 4: CI/CD Pipeline (35 min)
+**"Automating Everything"**
 
-**1. Create `.github/workflows/ci.yaml` (Main CI Pipeline):**
+#### Step 8: Create Basic CI Workflow (8 min)
+
+**Start with a simple CI workflow that you can test immediately:**
+
+1. Create `.github/workflows/ci.yaml` with basic structure:
 
 ```yaml
 name: Continuous Integration
@@ -865,7 +837,11 @@ jobs:
       failed: true
 ```
 
-**3. Create `.github/workflows/slack-notification.yaml` (Notifications):**
+**Test:** Push to master branch and watch the complete pipeline: CI → CD. **Understanding:** Only successful builds on master trigger deployment.
+
+#### Step 14: Add Slack Notifications (Optional - 2 min)
+
+**Create `.github/workflows/slack-notification.yaml`:**
 
 ```yaml
 name: Send Slack Notifications
@@ -919,12 +895,12 @@ jobs:
 ### Phase 5: Verification & Wrap-up (15 min)
 **"Seeing It All Work"**
 
-#### Step 13: Test Complete Pipeline (10 min)
+#### Step 15: Test Complete Pipeline (10 min)
 - Make a code change and push to trigger CI/CD
 - Monitor the full automated deployment process
 - Verify your service updates automatically
 
-#### Step 14: Compare with Target (5 min)
+#### Step 16: Compare with Target (5 min)
 - Compare your `master` branch with `complete` branch
 - Celebrate your CI/CD pipeline achievement
 - Plan next steps and cleanup
@@ -1032,4 +1008,3 @@ By completing this workshop, you will:
 **Workshop Duration**: 2 hours  
 **Difficulty Level**: Intermediate  
 **Prerequisites**: Basic knowledge of Node.js, Git, and AWS concepts
-``````

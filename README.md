@@ -288,31 +288,82 @@ yarn --cwd deploy cdk deploy --strict --require-approval never --context dockerT
 3. Deploy the GitHub Actions roles:
 ```bash
 chmod +x scripts/deploy-gh-action-roles.sh
-./scripts/deploy-gh-action-roles.sh
+scloud account login as24-playground AdminAccess # Login to playground account
+./scripts/deploy-gh-action-roles.sh # Deploy GitHub action roles to playground account
 ```
 
 
 #### Step 6: Verify Role Creation (5 min)
-- Check AWS IAM console for role existence
-- Ensure proper permissions are attached
+- Check AWS IAM console for roles & OIDC existence
+- Verify attached permissions are attached
 
-### Phase 3: Containerization & Build Process (35 min)
+### Phase 3: Boostrap & Build Process (35 min)
 **"Packaging Your Application"**
 
-#### Step 7: Create Dockerfile (15 min)
-- Build multi-stage Docker image
-- Optimize for security and size
-- Test local Docker build process
+#### Step 7: Build boostrap pipeline (10 min)
+- Continously Deploy GitHub action roles
+- Continously Deploy ECR
+- Test the bootstrap workflow
 
-#### Step 8: Build Automation Scripts (10 min)
-- Create build scripts for CI/CD process
-- Implement Docker image building and pushing
-- Test local build workflow
+```yaml
+name: Bootstrap
 
-#### Step 9: Deploy Your Service (10 min)
-- Push Docker image to ECR
-- Deploy service stack to AWS
-- Verify service is running in production
+permissions:
+  id-token: write
+  contents: write
+  pull-requests: write
+
+on:
+  pull_request:
+    paths:
+      - 'deploy/lib/github-action-roles.ts'
+      - 'deploy/bin/index.ts'
+  push:
+    paths:
+      - 'deploy/lib/github-action-roles.ts'
+      - 'deploy/bin/index.ts'
+    branches:
+      - main
+      - master
+
+jobs:
+  Bootstrap:
+    runs-on: as24-base-arm
+    env:
+      VERSION: ${{ github.run_number }}
+      GH_TOKEN: ${{ github.token }} # Required to use gh cli
+      FAST_HTTPAUTH: ${{ secrets.FAST_HTTPAUTH }} # FAST_* required to pull private AS24 packages
+      FAST_TOKEN: ${{ secrets.FAST_TOKEN }}
+      FAST_USER: ${{ secrets.FAST_USER }}
+      FAST_EMAIL: ${{ secrets.FAST_EMAIL }}
+      AWS_ACCOUNT_ID: 347998200077
+      AWS_REGION: eu-west-1
+      SERVICE: [your-initials]-cicd-workshop
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Yarn
+        run:  npm -g install yarn
+
+      # This will not work first time, as the role does not exist yet
+      # We need to create the roles manually first by executing the deploy-gh-action-roles.sh script with admin permissions
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+            role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/GithubActionsRole-Deploy-${{ github.event.repository.name }}
+            aws-region: ${{ env.AWS_REGION }}
+
+      - name: Deploy Roles for GitHub Actions
+        run: ./scripts/deploy-gh-action-roles.sh
+
+      - name: Deploy ECR
+        run: ./scripts/deploy-ecr.sh
+```
 
 ### Phase 4: CI/CD Pipeline (35 min)
 **"Automating Everything"**
@@ -916,7 +967,7 @@ npx cdk destroy ${SERVICE}-ecr
 ## Files You'll change or create During Workshop
 
 ```
-workshop-[initials]/
+[your-initials]-cicd-workshop/
 ├── deploy/
 │   ├── lib/
 │   │   └── github-actions-roles.ts

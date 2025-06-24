@@ -12,16 +12,15 @@ A hands-on workshop where you'll deploy Node.js service into infinity (AS24 EKS)
 | **Phase 4** | [CI/CD Pipeline](#phase-4-cicd-pipeline-35-min) | GitHub Actions workflows |
 | **Phase 5** | [Verification](#phase-5-verification--wrap-up-15-min) | End-to-end testing |
 
-⏱️ **Total Time**: 2.5-3 hours | 🎯 **Skill Level**: Intermediate
+⏱️ **Total Time**: 2 hours | 🎯 **Skill Level**: Intermediate
 
 ## What You'll Build
 
 By the end of this workshop, you'll have:
-- ✅ Infrastructure as Code with AWS CDK
-- ✅ Containerized application with Docker
-- ✅ ECR repository for Docker images  
-- ✅ Automated CI/CD pipeline with GitHub Actions
-- ✅ Production-ready service deployment on AWS
+- ✅ Necessary Infrastructure as Code for CI/CD
+- ✅ Bootstrap pipeline for necessary infrastructure
+- ✅ CI pipeline for Building & preparing artifacts for deployment
+- ✅ CD pipeline for deploying the service to infinity
 
 ## Workshop Philosophy
 
@@ -56,13 +55,12 @@ Before starting the workshop, ensure you have:
 # ✅ Required Tools Check
 node --version    # Should be 18+ 
 yarn --version    # Should be 1.22+
-aws --version     # AWS CLI v2
+scloud --version  # Should be 4.4.0
 git --version     # Any recent version
 docker --version  # Optional for local testing
 
 # ✅ Access Check  
-aws sts get-caller-identity  # Should show AS24 playground account (347998200077)
-gh auth status              # Should show GitHub access
+scloud account login as24-playground AdminAccess # Access AS24 playground account (347998200077)
 ```
 
 ### 1. Repository Setup

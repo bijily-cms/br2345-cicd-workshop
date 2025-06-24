@@ -300,10 +300,13 @@ scloud account login as24-playground AdminAccess # Login to playground account
 ### Phase 3: Boostrap & Build Process (35 min)
 **"Packaging Your Application"**
 
-#### Step 7: Build boostrap pipeline (10 min)
-- Continously Deploy GitHub action roles
-- Continously Deploy ECR
-- Test the bootstrap workflow
+#### Step 7: Bootstrap Pipeline for Roles & ECR (10 min)
+
+**Goal:** Automate the deployment of IAM roles and ECR using a GitHub Actions workflow.
+
+##### 1. Create the Bootstrap Workflow
+
+Create `.github/workflows/bootstrap.yaml` with the following content:
 
 ```yaml
 name: Bootstrap
@@ -331,8 +334,8 @@ jobs:
     runs-on: as24-base-arm
     env:
       VERSION: ${{ github.run_number }}
-      GH_TOKEN: ${{ github.token }} # Required to use gh cli
-      FAST_HTTPAUTH: ${{ secrets.FAST_HTTPAUTH }} # FAST_* required to pull private AS24 packages
+      GH_TOKEN: ${{ github.token }}
+      FAST_HTTPAUTH: ${{ secrets.FAST_HTTPAUTH }}
       FAST_TOKEN: ${{ secrets.FAST_TOKEN }}
       FAST_USER: ${{ secrets.FAST_USER }}
       FAST_EMAIL: ${{ secrets.FAST_EMAIL }}
@@ -348,15 +351,15 @@ jobs:
           node-version: '22'
 
       - name: Install Yarn
-        run:  npm -g install yarn
+        run: npm -g install yarn
 
-      # This will not work first time, as the role does not exist yet
-      # We need to create the roles manually first by executing the deploy-gh-action-roles.sh script with admin permissions
+      # Note: This step will fail the first time if the IAM role does not exist yet.
+      # You must manually deploy the roles once using the deploy-gh-action-roles.sh script with admin permissions.
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-            role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/GithubActionsRole-Deploy-${{ github.event.repository.name }}
-            aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/GithubActionsRole-Deploy-${{ github.event.repository.name }}
+          aws-region: ${{ env.AWS_REGION }}
 
       - name: Deploy Roles for GitHub Actions
         run: ./scripts/deploy-gh-action-roles.sh
@@ -364,6 +367,28 @@ jobs:
       - name: Deploy ECR
         run: ./scripts/deploy-ecr.sh
 ```
+
+##### 2. How It Works
+
+- **Triggers:** Runs on changes to IAM roles or CDK entrypoint files.
+- **AWS Auth:** Uses OIDC to assume the deploy role (must exist first).
+- **Deploys:** 
+  - IAM roles for GitHub Actions (`deploy-gh-action-roles.sh`)
+  - ECR repository (`deploy-ecr.sh`)
+
+##### 3. First-Time Setup
+
+> **Important:** The deploy IAM role must exist before this workflow can run.  
+> Run `./scripts/deploy-gh-action-roles.sh` manually with admin permissions the first time.
+
+##### 4. Test the Workflow
+
+- Make a change to `deploy/lib/github-action-roles.ts` or `deploy/bin/index.ts`.
+- Push to your branch or open a PR.
+- Check the Actions tab for the `Bootstrap` workflow run.
+- Confirm both roles and ECR are deployed successfully.
+
+**Result:** You now have a repeatable, automated way to deploy IAM roles and ECR from GitHub Actions!
 
 ### Phase 4: CI/CD Pipeline (35 min)
 **"Automating Everything"**

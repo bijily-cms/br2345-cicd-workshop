@@ -123,16 +123,12 @@ scloud account login as24-playground AdminAccess
 - [ ] Step 15: Tested complete pipeline end-to-end
 - [ ] Step 16: Compared with target and planned next steps
 
-<!-- EDIT: Moved the bootstrap workflow from Step 7 in Phase 3 to Step 7 in Phase 2, and renumbered all subsequent steps. -->
-
 ## Workshop Structure
 
-> **Note**: While designed for 2 hours, first-time participants typically need 2.5-3 hours to complete all steps with understanding.
-
-### Phase 1: Understanding the Foundation (20 min)
+### Phase 1: Understanding the Foundation
 **"What Are We Building?"**
 
-#### Step 1: Explore Current State (5 min)
+#### Step 1: Explore Current State
 - Examine the basic Node.js service structure
 - Test the application locally with `yarn start`
 - Open `src/app.ts` to see the Express application

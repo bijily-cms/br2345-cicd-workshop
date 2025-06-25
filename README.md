@@ -85,7 +85,7 @@ yarn start
 # Should see: "Service running on http://localhost:3000"
 
 # Test health endpoint
-curl http://localhost:3000/diagnostics/heartbeat
+curl -v http://localhost:3000/diagnostics/heartbeat
 # Should return: {"status":"ok"}
 ```
 

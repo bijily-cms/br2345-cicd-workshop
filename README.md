@@ -63,9 +63,10 @@ scloud account login as24-playground AdminAccess # Access AS24 playground accoun
 ```
 
 ### 1. Repository Setup
+
+***Fork `AutoScout24/platform-advocates-cicd-workshop` and change the name of the repository to   `[your-initials]-cicd-workshop`***
+
 ```bash
-# Clone the workshop repository with your initials
-git clone git@github.com:AutoScout24/platform-advocates-cicd-workshop.git [your-initials]-cicd-workshop
 cd [your-initials]-cicd-workshop
 
 # Set your unique service name in parameters.sh
@@ -160,10 +161,10 @@ export REPOSITORY="[your-initials]-cicd-workshop"
 
 **Note**: This naming convention prevents conflicts between workshop participants.
 
-### Phase 2: Infrastructure as Code (50 min)
+### Phase 2: Infrastructure as Code
 **"Building Your Deployment Foundation"**
 
-#### Step 4: Create GitHub Actions IAM Roles (15 min)
+#### Step 4: Create GitHub Actions IAM Roles
 Create `deploy/lib/github-action-roles.ts`:
 
 ````typescript
@@ -278,13 +279,14 @@ yarn --cwd deploy cdk deploy --strict --require-approval never --context dockerT
 
 3. Deploy the GitHub Actions roles:
 ```bash
+cd deploy && yarn format:fix
 chmod +x scripts/deploy-gh-action-roles.sh
 scloud account login as24-playground AdminAccess # Login to playground account
 ./scripts/deploy-gh-action-roles.sh # Deploy GitHub action roles to playground account
 ```
 
 
-#### Step 6: Verify Role Creation (5 min)
+#### Step 6: Verify Role Creation
 - Check AWS IAM console for roles & OIDC existence
 - Verify attached permissions are attached
 

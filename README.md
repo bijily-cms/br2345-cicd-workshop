@@ -8,11 +8,10 @@ A hands-on workshop where you'll deploy Node.js service into infinity (AS24 EKS)
 |-------|-------|-----------|
 | **Phase 1** | [Understanding Foundation](#phase-1-understanding-the-foundation-20-min) | Explore app, compare target state |
 | **Phase 2** | [Infrastructure as Code](#phase-2-infrastructure-as-code-50-min) | GitHub Actions roles, ECR, CDK |
-| **Phase 3** | [Containerization](#phase-3-containerization--build-process-35-min) | Docker, build scripts, ECR push |
-| **Phase 4** | [CI/CD Pipeline](#phase-4-cicd-pipeline-35-min) | GitHub Actions workflows |
-| **Phase 5** | [Verification](#phase-5-verification--wrap-up-15-min) | End-to-end testing |
+| **Phase 3** | [CI/CD Pipeline](#phase-4-cicd-pipeline-35-min) | GitHub Actions workflows |
+| **Phase 4** | [Verification](#phase-5-verification--wrap-up-15-min) | End-to-end testing |
 
-⏱️ **Total Time**: 2 hours | 🎯 **Skill Level**: Intermediate
+⏱️ **Total Time**: 2 hours
 
 ## What You'll Build
 
@@ -126,7 +125,7 @@ scloud account login as24-playground AdminAccess
 
 <!-- EDIT: Moved the bootstrap workflow from Step 7 in Phase 3 to Step 7 in Phase 2, and renumbered all subsequent steps. -->
 
-## Workshop Structure (2.5-3 Hours Realistic)
+## Workshop Structure
 
 > **Note**: While designed for 2 hours, first-time participants typically need 2.5-3 hours to complete all steps with understanding.
 
@@ -137,7 +136,7 @@ scloud account login as24-playground AdminAccess
 - Examine the basic Node.js service structure
 - Test the application locally with `yarn start`
 - Open `src/app.ts` to see the Express application
-- Check the health endpoint: `curl http://localhost:3000/diagnostics/heartbeat`
+- Check the health endpoint: `curl -v http://localhost:3000/diagnostics/heartbeat`
 
 #### Step 2: Compare with Target (10 min)
 - Explore the existing `deploy` directory structure

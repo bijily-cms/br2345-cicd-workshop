@@ -560,7 +560,7 @@ jobs:
       - name: Build Docker Image
         run: |
           docker --version
-          script/build.sh
+          scripts/build.sh
 ```
 
 **Test:** Push and verify Docker image builds successfully. **Understanding:** This builds your Docker image but doesn't push it anywhere yet.
@@ -670,11 +670,11 @@ jobs:
 ### Phase 4: CI/CD Pipeline
 **"Automating Everything"**
 
-#### Step 8: Create Basic CI Workflow (8 min)
+#### Step 8: Test the CI Workflow from complete Branch
 
-**Start with a simple CI workflow that you can test immediately:**
+** In this step we will compare the complete workflows with previous ci/cd workflows:**
 
-1. Create `.github/workflows/ci.yaml` with basic structure:
+1. Update and compare Continuous integration pipeline `.github/workflows/ci.yaml`:
 
 ```yaml
 name: Continuous Integration
@@ -789,7 +789,8 @@ jobs:
       - BuildCDK
     steps:
       - name: Versions
-        run: echo "App version: ${{env.VERSION}}"
+        run: |
+          echo "App version: ${{env.VERSION}}"
       - uses: actions/checkout@v4
       - name: Create tag and release
         run: |
@@ -818,7 +819,7 @@ jobs:
       failed: true
 ```
 
-**2. Create `.github/workflows/cd.yaml` (Continuous Delivery):**
+**2. Update & Compare Continuous Delivery pipeline `.github/workflows/cd.yaml`:**
 
 ```yaml
 name: Continuous Delivery
@@ -849,7 +850,7 @@ env:
   FAST_EMAIL: ${{ secrets.FAST_EMAIL }}
   AWS_ACCOUNT_ID: 347998200077
   AWS_REGION: eu-west-1
-  SERVICE: pad-cicd-workshop
+  SERVICE: [your-initials]-cicd-workshop
   VERSION: ${{ inputs.VERSION || github.ref_name }}
   BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
 

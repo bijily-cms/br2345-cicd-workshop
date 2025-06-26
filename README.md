@@ -903,7 +903,7 @@ jobs:
 
 #### Step 14: Add Slack Notifications (Optional)
 
-**Create `.github/workflows/slack-notification.yaml`:**
+** Update and compare `.github/workflows/slack-notification.yaml`:**
 
 ```yaml
 name: Send Slack Notifications
@@ -924,7 +924,7 @@ jobs:
         env:
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
         with:
-          channel-id: #platform-engineering-support
+          channel-id: #platform-advocates-tech-onboarding-support
           payload: |
             {
               "text": "${{ github.repository }} Pipeline failed",
@@ -944,12 +944,8 @@ jobs:
             }
 ```
 
-#### Step 11: Configure AWS Authentication
-- Set up OIDC for GitHub Actions
-- Configure AWS IAM roles and permissions
-- Test automated deployment process
 
-#### Step 12: End-to-End Testing
+#### Step 11: End-to-End Testing
 - Trigger pipeline via git push
 - Monitor deployment in GitHub Actions
 - Verify automated deployment works
@@ -973,7 +969,7 @@ jobs:
 ```bash
 # Build and test locally
 yarn test:ci
-yarn test:ci -u # To update snaphosts after renaming services & cdk changes
+yarn test:ci -u # To update snaphosts after renaming services or cdk code changes
 
 # Build locally  
 ./scripts/build.sh

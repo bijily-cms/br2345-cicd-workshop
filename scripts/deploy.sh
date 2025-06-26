@@ -13,7 +13,7 @@ if [[ $IMAGE_META == $DOCKER_TAG ]]; then
   echo "Docker image found, starting deployment"
 
   yarn --cwd deploy install --prod --frozen-lockfile
-  yarn --cwd deploy cdk deploy --require-approval never --app ./cdk.out --context dockerTag="${DOCKER_TAG}" ${SERVICE}
+  yarn --cwd deploy cdk deploy --require-approval never --app ./cdk.out --context dockerTag="${DOCKER_TAG}" --exclusively ${SERVICE}
 else
   echo "Docker image not found, skipping deployment"
   exit 1

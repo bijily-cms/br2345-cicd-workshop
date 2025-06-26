@@ -6,12 +6,10 @@ A hands-on workshop where you'll deploy Node.js service into infinity (AS24 EKS)
 
 | Phase | Focus | Key Steps |
 |-------|-------|-----------|
-| **Phase 1** | [Understanding Foundation](#phase-1-understanding-the-foundation-20-min) | Explore app, compare target state |
-| **Phase 2** | [Infrastructure as Code](#phase-2-infrastructure-as-code-50-min) | GitHub Actions roles, ECR, CDK |
-| **Phase 3** | [CI/CD Pipeline](#phase-4-cicd-pipeline-35-min) | GitHub Actions workflows |
-| **Phase 4** | [Verification](#phase-5-verification--wrap-up-15-min) | End-to-end testing |
-
-⏱️ **Total Time**: 2 hours
+| **Phase 1** | [Understanding Foundation](#phase-1-understanding-the-foundation) | Explore app, compare target state |
+| **Phase 2** | [Infrastructure as Code](#phase-2-infrastructure-as-code) | GitHub Actions roles, ECR, CDK |
+| **Phase 3** | [CI/CD Pipeline](#phase-4-cicd-pipeline) | GitHub Actions workflows |
+| **Phase 4** | [Verification](#phase-5-verification--wrap-up) | End-to-end testing |
 
 ## What You'll Build
 
@@ -129,19 +127,63 @@ scloud account login as24-playground AdminAccess
 ### Phase 1: Understanding the Foundation
 **"What Are We Building?"**
 
+#### Architecture Overview
+
+```
+┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
+│   Developer     │    │   GitHub Actions │    │      AWS        │
+│                 │    │                  │    │                 │
+│ ┌─────────────┐ │    │ ┌──────────────┐ │    │ ┌─────────────┐ │
+│ │ Git Push    │ ├────┤ │ Boostrap     │ ├────┤ │ ECR/IAM/ELB │ │
+│ └─────────────┘ │    │ │ -Prepare     │ │    │ └─────────────┘ │
+│                 │    │ └──────────────┘ │    |                 |
+│                 │    │ ┌──────────────┐ │    │                 │
+|                 |    | │ CI pipeline  │ |    |                 | 
+|                 |    | │ -Test & Build│ ├────┤                 | 
+│ ┌─────────────┐ │    │ │ -Publish     │ │    │ ┌─────────────┐ │
+│ │ Local Dev   │ │    │ └──────────────┘ │    │ │   Service   │ │
+│ └─────────────┘ │    │                  │    │ │Infinity/EKS │ │
+└─────────────────┘    │ ┌──────────────┐ │    │ └─────────────┘ │
+                       │ │ CD Pipeline  │ │    │                 │
+                       │ │ -CDK Deploy  │ ├────┤ ┌─────────────┐ │
+                       │ └──────────────┘ │    │ │Custom Runner| |
+                       │                  │    | |Infinity/EKS | |
+                       └──────────────────┘    │ └─────────────┘ │
+                                               └─────────────────┘
+```
+#### Files You'll change or create During Workshop
+
+```
+[your-initials]-cicd-workshop/
+├── deploy/
+│   ├── lib/
+│   │   └── github-actions-roles.ts
+│   └── bin/
+│       └── index.ts
+├── scripts/
+│   ├── deploy-gh-action-roles.sh
+│   └── parameters.sh
+├── .github/
+│   └── workflows/
+│       ├── ci.yaml
+│       ├── cd.yaml
+│       └── bootstrap.yaml
+└── README.md
+```
+
 #### Step 1: Explore Current State
 - Examine the basic Node.js service structure
 - Test the application locally with `yarn start`
 - Open `src/app.ts` to see the Express application
 - Check the health endpoint: `curl -v http://localhost:3000/diagnostics/heartbeat`
 
-#### Step 2: Compare with Target (10 min)
+#### Step 2: Compare with Target
 - Explore the existing `deploy` directory structure
 - Look at `deploy/lib/service.ts` to understand InfinityService
 - Review `scripts/parameters.sh` for configuration
 - Identify missing CI/CD components
 
-#### Step 3: Personalize Your Service (5 min)
+#### Step 3: Personalize Your Service
 Edit `scripts/parameters.sh` - **Important**: Use YOUR initials consistently:
 
 **Before (default):**
@@ -210,7 +252,7 @@ export class GitHubActionRoles extends Stack {
 }
 ````
 
-#### Step 5: Deploy GitHub Actions Roles (10 min)
+#### Step 5: Deploy GitHub Actions Roles
 
 **First, integrate the GitHub Actions roles into your CDK app:**
 
@@ -290,7 +332,7 @@ scloud account login as24-playground AdminAccess # Login to playground account
 - Check AWS IAM console for roles & OIDC existence
 - Verify attached permissions are attached
 
-#### Step 7: Adding Bootstrap Workflow to Automate Deployment (10 min)
+#### Step 7: Adding Bootstrap Workflow to Automate Deployment
 Now that we've manually created our roles, let's create a workflow that can automatically deploy both the roles and ECR repository. This makes our infrastructure setup repeatable and version-controlled.
 
 Create a new file at `.github/workflows/bootstrap.yaml`:
@@ -354,10 +396,10 @@ jobs:
         run: ./scripts/deploy-ecr.sh
 `````
 
-### Phase 3: Boostrap & Build Process (35 min)
+### Phase 3: Build Process
 **"Packaging Your Application"**
 
-#### Step 8: Create Basic CI Workflow (8 min)
+#### Step 8: Create Basic CI Workflow
 
 **Start with a simple CI workflow that you can test immediately:**
 
@@ -376,12 +418,19 @@ jobs:
   test:
     name: Test Build
     runs-on: as24-base-arm
+    env:
+      FAST_HTTPAUTH: ${{ secrets.FAST_HTTPAUTH }}
+      FAST_TOKEN: ${{ secrets.FAST_TOKEN }}
+      FAST_USER: ${{ secrets.FAST_USER }}
+      FAST_EMAIL: ${{ secrets.FAST_EMAIL }}
     steps:
       - uses: actions/checkout@v4
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '22'    
+      - name: Install Yarn
+        run:  npm -g install yarn
       - name: Install dependencies
         run: yarn install
       - name: Run tests
@@ -395,7 +444,7 @@ jobs:
    - Go to GitHub Actions tab and watch it run
    - **Understanding:** This workflow runs on every push and tests your basic Node.js application
 
-#### Step 9: Add AWS Authentication (4 min)
+#### Step 9: Add AWS Authentication
 
 **Add AWS credentials to your CI workflow:**
 
@@ -414,8 +463,15 @@ permissions:
   contents: write
 
 env:
+  FAST_HTTPAUTH: ${{ secrets.FAST_HTTPAUTH }}
+  FAST_TOKEN: ${{ secrets.FAST_TOKEN }}
+  FAST_USER: ${{ secrets.FAST_USER }}
+  FAST_EMAIL: ${{ secrets.FAST_EMAIL }}
+  # Add these new env variables
   AWS_ACCOUNT_ID: 347998200077
   AWS_REGION: eu-west-1
+  GH_TOKEN: ${{ github.token }}
+  SERVICE: yc-cicd-workshop
 
 jobs:
   test:
@@ -427,7 +483,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      
+      - name: Install Yarn
+        run:  npm -g install yarn
       # Add AWS authentication
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -449,7 +506,7 @@ jobs:
 
 **Test:** Push and verify AWS authentication works in the GitHub Actions logs.
 
-#### Step 10: Add CDK Build Job (4 min)
+#### Step 10: Add CDK Build Job
 
 **Add a separate job for building CDK infrastructure:**
 
@@ -479,7 +536,7 @@ jobs:
 
 **Test:** Push and watch both jobs run in parallel. Check that CDK synthesis creates the expected files.
 
-#### Step 11: Add Docker Build (4 min)
+#### Step 11: Add Docker Build
 
 **Add Docker building capability:**
 
@@ -492,18 +549,23 @@ jobs:
       # ... existing steps ...
       
       # Add these Docker steps after your existing steps
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
-      
-      - name: Build Docker Image (test only)
+      - name: Build Docker Image
         run: |
-          docker build -t test-image .
-          docker images | grep test-image
+          docker --version
+          script/build.sh
 ```
 
 **Test:** Push and verify Docker image builds successfully. **Understanding:** This builds your Docker image but doesn't push it anywhere yet.
 
-#### Step 12: Create Deployment Workflow (5 min)
+#### Step 12: Create Deployment Workflow
 
 **Create a separate workflow for deployments:**
 
@@ -543,6 +605,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install Yarn
+        run: npm -g install yarn
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -556,7 +620,7 @@ jobs:
 
 **Test:** Manually trigger this workflow from GitHub Actions UI with version "1.0.0". **Understanding:** This workflow can be called by other workflows or manually triggered.
 
-#### Step 13: Connect CI to CD (5 min)
+#### Step 13: Connect CI to CD
 
 **Update your CI workflow to trigger CD on successful builds:**
 
@@ -565,7 +629,7 @@ Add this job to your `ci.yaml`:
 ```yaml
   # Add version generation
 env:
-  VERSION: "${{ github.run_number }}-${{ github.run_attempt }}"
+  VERSION: "${{ github.run_number }}"
   # ... existing env vars ...
 
 # Add this job at the end of ci.yaml
@@ -575,12 +639,12 @@ env:
     uses: ./.github/workflows/cd.yaml
     secrets: inherit
     with:
-      version: ${{ github.run_number }}-${{ github.run_attempt }}
+      version: ${{ github.run_number }}
 ```
 
 **Test:** Push to master branch and watch the complete pipeline: CI → CD. **Understanding:** Only successful builds on master trigger deployment.
 
-#### Step 14: Add Slack Notifications (Optional - 2 min)
+#### Step 14: Add Slack Notifications (Optional)
 
 **Create `.github/workflows/slack-notification.yaml`:**
 
@@ -603,7 +667,7 @@ jobs:
         # Real Slack integration would go here
 ```
 
-### Phase 4: CI/CD Pipeline (35 min)
+### Phase 4: CI/CD Pipeline
 **"Automating Everything"**
 
 #### Step 8: Create Basic CI Workflow (8 min)
@@ -836,7 +900,7 @@ jobs:
 
 **Test:** Push to master branch and watch the complete pipeline: CI → CD. **Understanding:** Only successful builds on master trigger deployment.
 
-#### Step 14: Add Slack Notifications (Optional - 2 min)
+#### Step 14: Add Slack Notifications (Optional)
 
 **Create `.github/workflows/slack-notification.yaml`:**
 
@@ -879,25 +943,25 @@ jobs:
             }
 ```
 
-#### Step 11: Configure AWS Authentication (10 min)
+#### Step 11: Configure AWS Authentication
 - Set up OIDC for GitHub Actions
 - Configure AWS IAM roles and permissions
 - Test automated deployment process
 
-#### Step 12: End-to-End Testing (5 min)
+#### Step 12: End-to-End Testing
 - Trigger pipeline via git push
 - Monitor deployment in GitHub Actions
 - Verify automated deployment works
 
-### Phase 5: Verification & Wrap-up (15 min)
+### Phase 5: Verification & Wrap-up
 **"Seeing It All Work"**
 
-#### Step 15: Test Complete Pipeline (10 min)
+#### Step 15: Test Complete Pipeline
 - Make a code change and push to trigger CI/CD
 - Monitor the full automated deployment process
 - Verify your service updates automatically
 
-#### Step 16: Compare with Target (5 min)
+#### Step 16: Compare with Target
 - Compare your `master` branch with `complete` branch
 - Celebrate your CI/CD pipeline achievement
 - Plan next steps and cleanup
@@ -920,35 +984,13 @@ npx cdk bootstrap <aws://ACCOUNT_ID/AWS_REGION>
 
 ```
 
-## Architecture Overview
-
-```
-┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
-│   Developer     │    │   GitHub Actions │    │      AWS        │
-│                 │    │                  │    │                 │
-│ ┌─────────────┐ │    │ ┌──────────────┐ │    │ ┌─────────────┐ │
-│ │ Git Push    │ ├────┤ │ CI Pipeline  │ ├────┤ │ ECR/IAM/ELB │ │
-│ └─────────────┘ │    │ │ - Test       │ │    │ └─────────────┘ │
-│                 │    │ │ - Build      │ │    │                 │
-│ ┌─────────────┐ │    │ │ - Publish    │ │    │ ┌─────────────┐ │
-│ │ Local Dev   │ │    │ └──────────────┘ │    │ │   Service   │ │
-│ └─────────────┘ │    │                  │    │ │Infinity/EKS │ │
-└─────────────────┘    │ ┌──────────────┐ │    │ └─────────────┘ │
-                       │ │ CD Pipeline  │ │    │                 │
-                       │ │ - CDK Deploy │ ├────┤ ┌─────────────┐ │
-                       │ └──────────────┘ │    │ │Custom Runner| |
-                       │                  │    | |Infinity/EKS | |
-                       └──────────────────┘    │ └─────────────┘ │
-                                               └─────────────────┘
-```
-
 ## Post-Workshop
 
 ### Cleanup Resources
 ```bash
 # Clean up AWS resources to avoid charges
-npx cdk destroy ${SERVICE}-service
-npx cdk destroy ${SERVICE}-ecr
+yarn cdk destroy ${SERVICE}-service
+yarn cdk destroy ${SERVICE}-ecr
 
 ```
 
@@ -961,26 +1003,6 @@ npx cdk destroy ${SERVICE}-ecr
 - **Platform Onboarding Slack**: #platform-advocates-tech-onboarding-support
 - **Documentation**: [AS24 Platform Docs](https://docs.services.as24.tech/products/github/actions/overview/)
 - **Custom actions**: [as24 actions library](https://github.com/AutoScout24/as24-gh-actions-library)
-
-## Files You'll change or create During Workshop
-
-```
-[your-initials]-cicd-workshop/
-├── deploy/
-│   ├── lib/
-│   │   └── github-actions-roles.ts
-│   └── bin/
-│       └── index.ts
-├── scripts/
-│   ├── deploy-gh-action-roles.sh
-│   └── parameters.sh
-├── .github/
-│   └── workflows/
-│       ├── ci.yaml
-│       ├── cd.yaml
-│       └── bootstrap.yaml
-└── README.md
-```
 
 ## Learning Objectives
 

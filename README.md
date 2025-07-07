@@ -1,6 +1,6 @@
 # Platform Advocates CI/CD Workshop
 
-A hands-on workshop where you'll deploy Node.js service into infinity (AS24 EKS) application with full CI/CD pipeline.
+A hands-on workshop where you'll deploy a Node.js service into infinity (AS24 EKS) application with full CI/CD pipeline using GitHub Actions and AWS CDK.
 
 ## 🚀 Quick Navigation
 
@@ -50,7 +50,7 @@ Before starting the workshop, ensure you have:
 
 ```bash
 # ✅ Required Tools Check
-node --version    # Should be 18+ 
+node --version    # Should be 22+ 
 yarn --version    # Should be 1.22+
 scloud --version  # Should be 4.4.0
 git --version     # Any recent version
@@ -62,9 +62,11 @@ scloud account login as24-playground AdminAccess # Access AS24 playground accoun
 
 ### 1. Repository Setup
 
-***Fork `AutoScout24/platform-advocates-cicd-workshop` and change the name of the repository to   `[your-initials]-cicd-workshop`***
+***Fork `AutoScout24/platform-advocates-cicd-workshop` under AutoScout24 GitHub org and change the name of the repository to   `[your-initials]-cicd-workshop`***
 
 ```bash
+git clone git@github.com:AutoScout24/[your-initials]-cicd-workshop.git
+
 cd [your-initials]-cicd-workshop
 
 # Set your unique service name in parameters.sh
@@ -181,7 +183,7 @@ scloud account login as24-playground AdminAccess
 - Explore the existing `deploy` directory structure
 - Look at `deploy/lib/service.ts` to understand InfinityService
 - Review `scripts/parameters.sh` for configuration
-- Identify missing CI/CD components
+- Compare `master` and `complete` branches to identify missing CI/CD workflows.
 
 #### Step 3: Personalize Your Service
 Edit `scripts/parameters.sh` - **Important**: Use YOUR initials consistently:
@@ -330,10 +332,10 @@ scloud account login as24-playground AdminAccess # Login to playground account
 
 #### Step 6: Verify Role Creation
 - Check AWS IAM console for roles & OIDC existence
-- Verify attached permissions are attached
+- Verify the attached permissions (e.g: `ecr:PutImage`, the role should allow pushing Docker images to ECR.)
 
 #### Step 7: Adding Bootstrap Workflow to Automate Deployment
-Now that we've manually created our roles, let's create a workflow that can automatically deploy both the roles and ECR repository. This makes our infrastructure setup repeatable and version-controlled.
+Now that we've manually created our roles, let's create a workflow that can automatically deploy both the roles and ECR repository. This makes our infrastructure setup repeatable and version-controlled. For more details on the roles, check the [platform docs](https://docs.services.as24.tech/products/as24-aws-cdk/resources/github-actions-roles/#githubactionsrole))
 
 Create a new file at `.github/workflows/bootstrap.yaml`:
 
@@ -924,7 +926,7 @@ jobs:
         env:
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
         with:
-          channel-id: #platform-advocates-tech-onboarding-support
+          channel-id: pad-notifications
           payload: |
             {
               "text": "${{ github.repository }} Pipeline failed",

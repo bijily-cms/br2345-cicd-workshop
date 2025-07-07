@@ -964,7 +964,7 @@ jobs:
 - Compare your `master` branch with `complete` branch
 - Celebrate your CI/CD pipeline achievement
 - Plan next steps and cleanup
-````markdown
+
 ## Quick Start Commands
 
 ### During Workshop
@@ -1007,7 +1007,6 @@ yarn cdk destroy ${SERVICE}-ecr
 
 By completing this workshop, you will:
 - 🎯 **Understand Infrastructure as Code**: Write and deploy AWS resources using CDK
-- 🎯 **Master Docker containerization**: Build production-ready multi-stage images  
 - 🎯 **Build incremental CI/CD pipelines**: Start simple, add complexity step-by-step
 - 🎯 **Deploy to AS24 infrastructure**: Use InfinityService for real production deployments
 - 🎯 **Implement security patterns**: Use OIDC for passwordless AWS authentication
@@ -1017,12 +1016,9 @@ By completing this workshop, you will:
 **Key Skills Gained:**
 - Writing GitHub Actions workflows that scale
 - Managing AWS resources with TypeScript CDK
-- Building secure container images
 - Understanding the full software delivery lifecycle
 - Troubleshooting CI/CD pipeline failures
-
 ---
-
 **Workshop Duration**: 2 hours  
 **Difficulty Level**: Intermediate  
 **Prerequisites**: Basic knowledge of Node.js, Git, and AWS concepts

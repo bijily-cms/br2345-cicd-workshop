@@ -21,5 +21,5 @@ spec:
   owner: group:as24-platform-advocates
   lifecycle: experimental
   type: application
-  system: platform-advocates-cicd-workshop
+  system: as24-onboarding
   providesApis: []
